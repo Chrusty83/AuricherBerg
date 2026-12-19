@@ -633,7 +633,22 @@
     #overview a:hover {background:#101812}
     small,.panel p {display:block;color:var(--muted);line-height:1.5;margin:8px 0}
     .panel h2,dialog h2 {margin:0 0 12px;font-size:1.3rem}
-    .panel article,.sub {padding:14px 0;border-top:1px solid var(--border);margin-top:12px}
+    .ballot article {
+      margin-top:12px;padding:16px;border:1px solid #52745c;
+      border-radius:14px;background:#112419;box-shadow:0 3px 8px #0002;
+    }
+    .ballot article + article {margin-top:16px}
+    .ballot article p:empty {display:none}
+    .ballot article button {margin-top:12px;padding:10px 12px;font-size:.94rem}
+    .poll-actions {margin-top:20px;padding-top:16px;border-top:1px solid #ffffff36}
+    .poll-actions button[data-action="add"] {
+      width:100%;margin:0;padding:15px 10px;
+      background:#8bd28e14;color:#c5f6c7;border:2px dashed #8bd28e;
+      border-radius:12px;font-size:1.04rem;
+    }
+    .poll-actions button[data-action="add"]:is(:hover,:focus-visible) {
+      background:#8bd28e;color:#112914;border-style:solid;
+    }
     .panel strong {color:var(--green)}
     .panel p {white-space:pre-wrap}
     select,dialog input,textarea {display:block;width:100%;min-width:0;background:#111812;border:1px solid #49584c;border-radius:10px;font:inherit;color:white;padding:11px;margin:6px 0 14px}
@@ -988,10 +1003,11 @@
         ${p.end&&!closed?button('vote',person.value && p.votes[person.value]===i?'✓ Deine Stimme':'Dafür stimmen',i):''}
         ${button('info','Infos bearbeiten',i,true)}
       </article>`).join('');
-      const controls=(!closed && p.round===1 || closed && !p.items.length)?button('add',brand?'＋ Marke':'＋ Besticker'):
+      const controls=(!closed && p.round===1 || closed && !p.items.length)?button('add',brand?'＋ Marke hinzufügen':'＋ Besticker hinzufügen'):
         closed&&!winner?button('start',leaders.length?'Stichwahl starten':'Neue Runde starten'):'';
       const content=`<small>${p.round>1?'Runde '+p.round+' · ':''}${Object.keys(p.votes).length} von ${MEMBER_NAMES.length} Stimmen${closed?' · Ende '+end:''}</small>
-        <div class="ballot"><div>${rows}${controls}</div>${ranking(p,counts)}</div>`;
+        <div class="ballot"><div>${rows}</div>${ranking(p,counts)}</div>
+        ${controls?`<div class="poll-actions">${controls}</div>`:''}`;
       return `<section class="panel ${winner?'':'current'}" id="${key}" data-key="${key}">
         <div class="poll-head">
           <p class="eyebrow">${brand?'Hemden':'Stickerei'}</p>
