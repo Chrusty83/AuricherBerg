@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+
+  <meta name="theme-color" content="#111612">
+
+  <title>Jungenschaft – Hemden</title>
+
+  <style>
+    :root {
+      --background: #0e120f;
+      --card: #1d251f;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f7f5;
+      --muted: #aab5ac;
+      --green: #8bd28e;
+      --green-dark: #286437;
+      --red: #e6867d;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+
+      font-family:
+        Roboto,
+        "Segoe UI",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+
+      color: var(--text);
+
+      background:
+        radial-gradient(
+          circle at top left,
+          rgba(85, 142, 89, 0.18),
+          transparent 32rem
+        ),
+        linear-gradient(
+          160deg,
+          #0c100d 0%,
+          #151c16 55%,
+          #0c100d 100%
+        );
+    }
+
+    button,
+    input {
+      font: inherit;
+      font-size: 16px;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page {
+      width: min(calc(100% - 20px), 760px);
+      margin: 0 auto;
+
+      padding:
+        max(12px, env(safe-area-inset-top))
+        0
+        calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+
+      padding: 24px 20px;
+
+      border: 1px solid var(--border);
+      border-radius: 25px;
+
+      background:
+        linear-gradient(
+          135deg,
+          rgba(58, 98, 63, 0.96),
+          rgba(25, 35, 27, 0.98)
+        );
+
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+
+      width: 210px;
+      height: 210px;
+
+      top: -100px;
+      right: -80px;
+
+      border-radius: 50%;
+
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .eyebrow {
+      position: relative;
+      z-index: 1;
+
+      margin: 0 0 8px;
+
+      color: #cee5d0;
+
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      position: relative;
+      z-index: 1;
+
+      margin: 0;
+
+      font-size: clamp(2.2rem, 12vw, 3.4rem);
+      font-weight: 850;
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    .intro {
+      position: relative;
+      z-index: 1;
+
+      max-width: 620px;
+
+      margin: 15px 0 0;
+
+      color: #d8dfd9;
+
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .stats {
+      position: relative;
+      z-index: 1;
+
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+
+      margin-top: 21px;
+    }
+
+    .stat {
+      padding: 13px 11px;
+
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+
+      background: rgba(7, 12, 8, 0.3);
+    }
+
+    .stat:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .stat-value {
+      display: block;
+
+      font-size: 1.35rem;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-label {
+      display: block;
+
+      margin-top: 3px;
+
+      color: #c5cec6;
+
+      font-size: 0.76rem;
+    }
+
+    .progress-track {
+      position: relative;
+      z-index: 1;
+
+      width: 100%;
+      height: 10px;
+
+      margin-top: 17px;
+
+      overflow: hidden;
+
+      border-radius: 999px;
+
+      background: rgba(0, 0, 0, 0.34);
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+
+      border-radius: inherit;
+
+      background:
+        linear-gradient(
+          90deg,
+          #74bd7b,
+          #b7dd93
+        );
+
+      transition: width 0.3s ease;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+
+      margin: 17px 0 12px;
+    }
+
+    .search {
+      width: 100%;
+      height: 49px;
+
+      padding: 0 15px;
+
+      color: var(--text);
+
+      border: 1px solid var(--border);
+      border-radius: 14px;
+
+      outline: none;
+
+      background: rgba(29, 38, 31, 0.96);
+    }
+
+    .search::placeholder {
+      color: #8e9990;
+    }
+
+    .search:focus {
+      border-color: rgba(139, 210, 142, 0.65);
+
+      box-shadow:
+        0 0 0 3px rgba(139, 210, 142, 0.11);
+    }
+
+    .filter-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+
+      width: 100%;
+
+      padding: 5px;
+
+      border: 1px solid var(--border);
+      border-radius: 14px;
+
+      background: rgba(29, 38, 31, 0.96);
+    }
+
+    .filter-button {
+      min-height: 42px;
+
+      padding: 8px 9px;
+
+      color: var(--muted);
+
+      border: 0;
+      border-radius: 10px;
+
+      cursor: pointer;
+
+      background: transparent;
+    }
+
+    .filter-button.active {
+      color: var(--text);
+      background: #3b4a3d;
+    }
+
+    .connection-status {
+      min-height: 23px;
+
+      margin: 7px 2px 11px;
+
+      color: var(--muted);
+
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .connection-status.error {
+      color: var(--red);
+    }
+
+    /*
+      Alle Namen werden untereinander angezeigt.
+    */
+    .members {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+
+    .member-card {
+      width: 100%;
+
+      padding: 16px;
+
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+
+      background: rgba(29, 37, 31, 0.96);
+
+      box-shadow:
+        0 11px 28px rgba(0, 0, 0, 0.16);
+
+      transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+    }
+
+    .member-card.done {
+      border-color: rgba(139, 210, 142, 0.43);
+
+      background:
+        linear-gradient(
+          145deg,
+          rgba(47, 78, 51, 0.97),
+          rgba(26, 37, 28, 0.97)
+        );
+    }
+
+    .member-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .name-wrapper {
+      min-width: 0;
+    }
+
+    .member-name {
+      margin: 0;
+
+      overflow: hidden;
+
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .member-state {
+      margin-top: 5px;
+
+      color: var(--muted);
+
+      font-size: 0.83rem;
+      line-height: 1.3;
+    }
+
+    .member-card.done .member-state {
+      color: #cce8ce;
+    }
+
+    .switch {
+      position: relative;
+
+      flex: 0 0 auto;
+
+      width: 56px;
+      height: 32px;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+
+      cursor: pointer;
+
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+
+      background: #3b443d;
+
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+
+      position: absolute;
+
+      width: 24px;
+      height: 24px;
+
+      top: 3px;
+      left: 3px;
+
+      border-radius: 50%;
+
+      background: #f4f6f4;
+
+      box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.35);
+
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--green-dark);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(24px);
+      background: #d9f5da;
+    }
+
+    .save-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+
+      margin-top: 15px;
+      padding-top: 13px;
+
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .saved-information {
+      min-width: 0;
+
+      overflow: hidden;
+
+      color: #9da79f;
+
+      font-size: 0.72rem;
+      line-height: 1.3;
+
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .save-button {
+      flex: 0 0 auto;
+
+      min-height: 44px;
+
+      padding: 9px 15px;
+
+      color: #102114;
+
+      border: 0;
+      border-radius: 11px;
+
+      font-weight: 850;
+
+      cursor: pointer;
+
+      background: var(--green);
+    }
+
+    .save-button:active {
+      transform: scale(0.98);
+    }
+
+    .save-button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .empty {
+      padding: 30px 20px;
+
+      color: var(--muted);
+
+      text-align: center;
+
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .footer {
+      margin: 20px 5px 0;
+
+      color: #8e9890;
+
+      font-size: 0.76rem;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 100;
+
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+
+      max-width: calc(100vw - 32px);
+
+      padding: 12px 17px;
+
+      color: #152218;
+
+      border-radius: 13px;
+
+      font-weight: 800;
+
+      background: #c9efca;
+
+      box-shadow: var(--shadow);
+
+      opacity: 0;
+      transform: translate(-50%, 20px);
+
+      pointer-events: none;
+
+      transition: 0.22s ease;
+    }
+
+    .toast.error {
+      color: #2b1110;
+      background: #f2b0aa;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 390px) {
+      .page {
+        width: calc(100% - 14px);
+      }
+
+      .hero {
+        padding: 20px 15px;
+      }
+
+      h1 {
+        font-size: 2.15rem;
+      }
+
+      .member-card {
+        padding: 14px;
+      }
+
+      .save-row {
+        align-items: flex-end;
+      }
+
+      .saved-information {
+        white-space: normal;
+      }
+    }
+
+    @media (min-width: 700px) {
+      .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .stat:last-child {
+        grid-column: auto;
+      }
+
+      .toolbar {
+        grid-template-columns: minmax(250px, 1fr) auto;
+      }
+
+      .members {
+        grid-template-columns: 1fr;
+      }
+    }
+  
+    :root {color-scheme:dark;scroll-padding-top:12px}
+    .panel,dialog {background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;color:var(--text);overflow-wrap:anywhere}
+    .panel {margin:16px 0}
+    dialog {width:min(94%,480px)}
+    dialog::backdrop {background:#050a07cf}
+    #overview {position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+    #overview a:last-child {grid-column:1/-1}
+    @media(max-width:440px){#overview a[href]{padding:9px;font-size:14px}}
+    #overview a {background:#101812cc;padding:13px;border-radius:12px;color:var(--green);text-decoration:none;overflow-wrap:anywhere}
+    #overview a:hover {background:#101812}
+    small,.panel p {display:block;color:var(--muted);line-height:1.5;margin:8px 0}
+    .panel h2,dialog h2 {margin:0 0 12px;font-size:1.3rem}
+    .panel article,.sub {padding:14px 0;border-top:1px solid var(--border);margin-top:12px}
+    .panel strong {color:var(--green)}
+    .panel p {white-space:pre-wrap}
+    select,dialog input,textarea {display:block;width:100%;min-width:0;background:#111812;border:1px solid #49584c;border-radius:10px;font:inherit;color:white;padding:11px;margin:6px 0 14px}
+    .panel button,dialog button {border:0;background:var(--green);color:#112914;padding:11px 14px;border-radius:10px;font-weight:600;cursor:pointer;margin:6px 4px 0 0}
+    button.secondary {background:#344238;color:#eff8ef}
+    .panel button:hover,dialog button:hover {filter:brightness(1.13)}
+    button:disabled {opacity:.55;cursor:default}
+    #problem {color:var(--red)}
+    summary {cursor:pointer;color:var(--green);padding:10px 0}
+    [hidden]{display:none!important}
+  </style>
+</head>
+
+<body>
+  <main class="page">
+
+    <section class="hero">
+      <p class="eyebrow">
+        Jungenschaft Illingen
+      </p>
+
+      <h1>
+        JuII Hemden
+      </h1>
+
+      <nav id="overview">Projektstand wird geladen …</nav>
+      </section>
+      <section class="panel">
+        <label>Ich stimme ab als
+          <select id="person"><option value="">Namen auswählen</option></select>
+        </label>
+        <small>Eine Stimme pro Name und Abstimmung. Bis zum Fristende kannst du umwählen. Die Namenswahl erfolgt auf Vertrauensbasis.</small>
+      </section>
+      <div id="polls"></div>
+      <dialog id="editor">
+        <form id="editForm">
+          <h2 id="heading"></h2>
+          <div id="fields"></div>
+          <p role="alert" id="problem"></p>
+          <button type="button" class="secondary" id="cancel">Abbrechen</button>
+          <button id="submitEdit">Speichern</button>
+        </form>
+      </dialog>
+      <section class="hero" id="orders">
+      <p class="eyebrow">Bestellung &amp; Erhalt</p>
+      <p class="intro" id="orderInfo"></p>
+
+      <div class="stats">
+
+        <div class="stat">
+          <span class="stat-value" id="doneCount">
+            0
+          </span>
+
+          <span class="stat-label">
+            vorhanden
+          </span>
+        </div>
+
+        <div class="stat">
+          <span class="stat-value" id="openCount">
+            0
+          </span>
+
+          <span class="stat-label">
+            noch offen
+          </span>
+        </div>
+
+        <div class="stat">
+          <span class="stat-value" id="percentCount">
+            0 %
+          </span>
+
+          <span class="stat-label">
+            Fortschritt
+          </span>
+        </div>
+
+      </div>
+
+      <div
+        class="progress-track"
+        aria-label="Fortschritt"
+      >
+        <div
+          class="progress-bar"
+          id="progressBar"
+        ></div>
+      </div>
+    </section>
+
+    <section
+      class="toolbar"
+      aria-label="Suche und Filter"
+    >
+
+      <input
+        class="search"
+        id="searchInput"
+        type="search"
+        placeholder="Name suchen …"
+        autocomplete="off"
+      >
+
+      <div class="filter-group">
+
+        <button
+          class="filter-button active"
+          data-filter="all"
+          type="button"
+        >
+          Alle
+        </button>
+
+        <button
+          class="filter-button"
+          data-filter="open"
+          type="button"
+        >
+          Offen
+        </button>
+
+        <button
+          class="filter-button"
+          data-filter="done"
+          type="button"
+        >
+          Erledigt
+        </button>
+
+      </div>
+    </section>
+
+    <div
+      class="connection-status"
+      id="connectionStatus"
+    >
+      Verbindung wird hergestellt …
+    </div>
+
+    <section
+      class="members"
+      id="memberList"
+    ></section>
+
+    <p class="footer">
+      Änderungen werden automatisch für alle Teilnehmer synchronisiert.
+    </p>
+
+  </main>
+
+  <div
+    class="toast"
+    id="toast"
+  >
+    Gespeichert
+  </div>
+
+  <script type="module">
+
+    import {
+      initializeApp
+    } from
+      "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInAnonymously
+    } from
+      "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+    import {
+      collection,
+      doc,
+      getFirestore,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp,
+      setDoc
+    } from
+      "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+    /*
+      Firebase-Konfiguration des bestehenden Projekts.
+    */
+    const firebaseConfig = {
+      apiKey: "AIzaSyAzj8jF78WhPkSJlqs6Yysfoeog1WQBmRw",
+      authDomain: "juii-strichliste.firebaseapp.com",
+      projectId: "juii-strichliste",
+      storageBucket: "juii-strichliste.firebasestorage.app",
+      messagingSenderId: "8081599971",
+      appId: "1:8081599971:web:6cc277281b040d995304d6"
+    };
+
+
+    /*
+      Diese Seite verwendet ausschließlich die Collection "hemden".
+      Andere vorhandene Collections werden nicht gelesen oder verändert.
+    */
+    const HEMDEN_COLLECTION = "hemden";
+
+
+    const MEMBER_NAMES = [
+      "Andi",
+      "Basti G.",
+      "Benny",
+      "Bernd G.",
+      "Bernd K.",
+      "Chris",
+      "Clemens",
+      "Dietmar",
+      "Donde",
+      "Jakob",
+      "Lukas",
+      "Max",
+      "Micha",
+      "Hainzl",
+      "Philipp",
+      "Basti B.",
+      "Simon",
+      "Schwob",
+      "Tim",
+      "Timo",
+      "Tom"
+    ];
+
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+
+    const state = {
+      members: {},
+      filter: "all",
+      search: ""
+    };
+
+
+    const memberList =
+      document.getElementById("memberList");
+
+    const searchInput =
+      document.getElementById("searchInput");
+
+    const connectionStatus =
+      document.getElementById("connectionStatus");
+
+    const toast =
+      document.getElementById("toast");
+
+
+    
+    const el = id => document.getElementById(id);
+    const esc = escapeHtml;
+    const projectId = "_juii_projekt_v1";
+    const projectRef = doc(db, HEMDEN_COLLECTION, projectId);
+    const person = el("person");
+    for (const name of MEMBER_NAMES) person.add(new Option(name,createMemberId(name)));
+    const emptyPoll = () => ({items:[],votes:{},end:0,round:0});
+    const initial = () => ({brand:emptyPoll(), stitch:emptyPoll(), fitting:"Offen", note:"", released:false});
+    const deadlines = {
+      brand: Date.parse('2027-02-05T00:00:00+01:00'),
+      stitch: Date.parse('2027-03-12T00:00:00+01:00')
+    };
+    function applyDeadlines(data){
+      for(const key of Object.keys(deadlines)){
+        const poll=data[key];
+        if(poll.round<=1 && !(key==='brand' && data.released)){
+          poll.end=deadlines[key];
+          poll.round=1;
+        }
+      }
+      return data;
+    }
+    function deadlineLabel(p){
+      return new Date(p.round===1?p.end-1:p.end).toLocaleString('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'});
+    }
+    let project = initial(), ready = false, timer;
+    function result(p,now=Date.now()){
+      const counts = p.items.map((_,i)=>Object.values(p.votes).filter(v=>v===i).length);
+      const closed = p.end>0 && now>=p.end;
+      const top = Math.max(0,...counts);
+      const leaders = counts.flatMap((n,i)=>n===top && n>0?[i]:[]);
+      const winner = closed && leaders.length===1 ? p.items[leaders[0]] : null;
+      return {counts,closed,leaders,winner};
+    }
+    const button = (cmd,label,i='',secondary=false)=>`<button data-action="${cmd}" data-index="${i}" class="${secondary?'secondary':''}">${esc(label)}</button>`;
+    function pollView(key){
+      const p=project[key], brand=key==='brand';
+      const {counts,closed,winner,leaders}=result(p);
+      const title=brand?'Hemdenhersteller':'Besticker';
+      const end=deadlineLabel(p);
+      const status=winner?`Gewählt · ${winner.name}`:closed?(leaders.length?'Gleichstand':'Keine Stimmen'):p.end?`Abstimmung bis ${end}`:'Vorschläge sammeln';
+      const rows=p.items.map((item,i)=>`<article>
+        <b>${esc(item.name)}</b> · <strong>${counts[i]} ${counts[i]===1?'Stimme':'Stimmen'}</strong>
+        <p>${esc(item.info)}</p>
+        ${p.end&&!closed?button('vote',person.value && p.votes[person.value]===i?'✓ Deine Stimme':'Dafür stimmen',i):''}
+        ${button('info','Infos bearbeiten',i,true)}
+      </article>`).join('');
+      const controls=(!closed && p.round===1 || closed && !p.items.length)?button('add',brand?'＋ Marke':'＋ Besticker'):
+        closed&&!winner?button('start',leaders.length?'Stichwahl starten':'Neue Runde starten'):'';
+      const content=`<small>${p.end?`Runde ${p.round} · ${Object.keys(p.votes).length} von ${MEMBER_NAMES.length} Stimmen${closed?' · Ende '+end:''}`:'Sammelt zuerst alle Vorschläge. Mit Beginn der Abstimmung steht die Auswahl fest.'}</small>${rows}${controls}`;
+      return `<section class="panel" id="${key}" data-key="${key}">
+        <p class="eyebrow">${brand?'Hemden':'Stickerei'}</p>
+        <h2>${title}</h2><strong>${esc(status)}</strong>
+        ${winner?`<p>${esc(winner.info)}</p><details><summary>Ergebnis und Anbieterinfos</summary>${content}</details>`:content}
+        ${brand&&winner?`<div class="sub"><h2>02 · Testhemden</h2>
+          <strong>${esc(project.fitting)}</strong><p>${esc(project.note)}</p>
+          ${button('fit','Anprobe bearbeiten','',true)}
+          ${!project.released&&['Anprobe abgeschlossen','Keine Testhemden möglich','Anprobe nicht nötig'].includes(project.fitting)?button('release','Bestellung freigeben'):''}
+        </div>`:''}</section>`;
+    }
+    function refresh(){
+      if(!ready)return;
+      const brand=result(project.brand), stitch=result(project.stitch);
+      const members=MEMBER_NAMES.map(getMember);
+      const done=members.filter(m=>m.hasShirt).length;
+      const ordered=members.filter(m=>m.ordered&&!m.hasShirt).length;
+      const phase=!brand.winner?'Hersteller wählen':!project.released?'02 · Testhemden klären':done===members.length?'Alle Hemden vorhanden':done+ordered===members.length?'04 · Erhalt bestätigen':'03 · Hemden bestellen';
+      const summary=(r,p)=>r.winner?esc(r.winner.name):r.closed?'Neue Runde nötig':`${p.items.length?'Abstimmung läuft':'Vorschläge sammeln'}<br>Bis ${deadlineLabel(p)} Uhr`;
+      el('overview').innerHTML=`<a href="#${project.released?'orders':'brand'}">${phase}<small>${summary(brand,project.brand)}${brand.winner?' · '+esc(project.fitting):''}</small></a>
+        <a href="#stitch">Stickerei<small>${summary(stitch,project.stitch)}</small></a>
+        <a href="#orders">${ordered} bestellt und ausstehend · ${done} von ${members.length} vorhanden</a>`;
+      const opened=[...document.querySelectorAll('#polls details[open]')].map(d=>d.parentElement.id);
+      el('polls').innerHTML=pollView('brand')+pollView('stitch');
+      for(const id of opened)document.querySelector(`#${id} details`)?.setAttribute('open','');
+      el('orderInfo').textContent=project.released?`Jeder bestellt selbst bei ${brand.winner?.name}. Markiere zuerst „Bestellt“ und bestätige nach Erhalt „Hemd vorhanden“. Speichere jede Änderung.`:'Die Bestellung wird nach Klärung der Testhemden freigegeben. Vorhandene Einträge bleiben erhalten.';
+      clearTimeout(timer);
+      const next=Math.min(...[project.brand.end,project.stitch.end].filter(t=>t>Date.now()));
+      if(isFinite(next))timer=setTimeout(refresh,Math.min(next-Date.now()+50,2e9));
+    }
+    person.onchange=refresh;
+    document.addEventListener('visibilitychange',refresh);
+
+    const stages=['Offen','Angefragt','Testhemden zugesagt','Anprobe läuft','Anprobe abgeschlossen','Keine Testhemden möglich','Anprobe nicht nötig'];
+    const dialog=el('editor');
+    el('cancel').onclick=()=>dialog.close();
+    el('polls').onclick=async event=>{
+      const btn=event.target.closest('button');
+      if(!btn)return;
+      const key=btn.closest('section').dataset.key;
+      const action=btn.dataset.action, i=Number(btn.dataset.index);
+      const old=project, before=old[key], voter=person.value;
+      const item=before.items[i];
+      const info=`<label>Kosten, Lieferbedingungen, Kontakt und weitere Infos<textarea name="info" maxlength="1600" rows="5">${action==='info'?esc(item.info):''}</textarea></label>`;
+      async function save(values){
+        await runTransaction(db,async tx=>{
+          const snap=await tx.get(projectRef);
+          const data=applyDeadlines(snap.exists()?snap.data():initial());
+          const p=data[key], r=result(p);
+          function check(ok,msg='Der Stand hat sich geändert. Bitte erneut versuchen.'){
+            if(!ok)throw new Error(msg);
+          }
+          check(p.round===before.round);
+          if(action==='add'){
+            check((!r.closed && p.round===1) || (r.closed && !p.items.length));
+            const name=values.title.trim();
+            check(name&&!p.items.some(x=>x.name.toLowerCase()===name.toLowerCase()),'Bitte einen neuen Namen eingeben.');
+            p.items.push({name,info:values.info.trim()});
+          }else if(action==='info'){
+            check(p.items[i].info===item.info);
+            p.items[i].info=values.info.trim();
+          }else if(action==='start'){
+            check((!p.end||r.closed)&&!r.winner&&p.items.length===before.items.length);
+            const end=new Date(values.end).getTime();
+            check(end>Date.now(),'Bitte einen zukünftigen Termin wählen.');
+            if(r.leaders.length)p.items=r.leaders.map(index=>p.items[index]);
+            p.end=end;
+            p.round++;
+            p.votes={};
+          }else if(action==='vote'){
+            check(p.end&&!r.closed&&p.items[i],'Die Abstimmung ist beendet.');
+            p.votes[voter]=i;
+          }else if(action==='fit'){
+            check(r.winner&&data.note===old.note&&data.fitting===old.fitting&&data.released===old.released);
+            data.note=values.note.trim();
+            data.fitting=values.stage;
+          }else if(action==='release'){
+            check(r.winner&&stages.slice(4).includes(data.fitting));
+            data.released=true;
+          }
+          tx.set(projectRef,data);
+        });
+      }
+      if(action==='vote'){
+        if(!voter){person.focus();showToast('Zuerst deinen Namen auswählen',true);return}
+        btn.disabled=true;
+        try{await save();showToast('Stimme gespeichert')}
+        catch(err){showToast(err.message,true)}
+        finally{btn.disabled=false;refresh()}
+        return;
+      }
+      const [title,fields]={
+        add:['Vorschlag hinzufügen',`<label>${key==='brand'?'Marke':'Besticker'}<input name="title" required maxlength="80"></label>${info}`],
+        info:[item?.name,info],
+        start:['Abstimmungsfrist',`<label>Ende in deiner Ortszeit<input type="datetime-local" name="end" required></label><small>Die meisten Stimmen entscheiden. Bei Gleichstand kommen die Führenden in eine Stichwahl. Jede Runde beginnt ohne Stimmen. Die Frist ist nach dem Start fest.</small>`],
+        fit:['Testhemden & Anprobe',`<label>Stand<select name="stage">${stages.slice(old.released?4:0).map(s=>`<option ${s===old.fitting?'selected':''}>${s}</option>`).join('')}</select></label><label>Termin, Größen, Ansprechpartner oder Hinweise<textarea rows="5" maxlength="1600" name="note">${esc(old.note)}</textarea></label>`],
+        release:['Bestellung freigeben?',`Danach können alle ihre Bestellung und den Erhalt eintragen. Die Freigabe ist dauerhaft.`]
+      }[action];
+      el('heading').textContent=title;
+      el('fields').innerHTML=fields;
+      el('problem').textContent='';
+      dialog.showModal();
+      el('editForm').onsubmit=async e=>{
+        e.preventDefault();
+        el('submitEdit').disabled=true;
+        try{
+          await save(Object.fromEntries(new FormData(e.target)));
+          dialog.close();
+          showToast('Gespeichert');
+        }catch(err){el('problem').textContent=err.message}
+        finally{el('submitEdit').disabled=false}
+      };
+    };
+
+    function createMemberId(name) {
+      return name
+        .toLowerCase()
+        .replaceAll("ä", "ae")
+        .replaceAll("ö", "oe")
+        .replaceAll("ü", "ue")
+        .replaceAll("ß", "ss")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    }
+
+
+    function escapeHtml(value = "") {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+
+    function formatDate(timestamp) {
+      if (!timestamp || !timestamp.toDate) {
+        return "noch nicht geändert";
+      }
+
+      return new Intl.DateTimeFormat("de-DE", {
+        dateStyle: "short",
+        timeStyle: "short"
+      }).format(timestamp.toDate());
+    }
+
+
+    function getMember(name) {
+      const memberId = createMemberId(name);
+      const storedMember = state.members[memberId] || {};
+
+      return {
+        name: name,
+        ordered: Boolean(storedMember.ordered || storedMember.hasShirt),
+        hasShirt: Boolean(storedMember.hasShirt),
+        updatedAt: storedMember.updatedAt || null
+      };
+    }
+
+
+    function updateStatistics() {
+      const members = MEMBER_NAMES.map(getMember);
+
+      const done =
+        members.filter(member => member.hasShirt).length;
+
+      const open =
+        members.length - done;
+
+      const percentage =
+        members.length > 0
+          ? Math.round((done / members.length) * 100)
+          : 0;
+
+      document
+        .getElementById("doneCount")
+        .textContent = done;
+
+      document
+        .getElementById("openCount")
+        .textContent = open;
+
+      document
+        .getElementById("percentCount")
+        .textContent = `${percentage} %`;
+
+      document
+        .getElementById("progressBar")
+        .style.width = `${percentage}%`;
+    }
+
+
+    function createMemberCard(member) {
+      const memberId = createMemberId(member.name);
+
+      const statusText = member.hasShirt
+        ? "✓ Hemd vorhanden"
+        : member.ordered ? "Bestellt" : "Noch offen";
+
+      const updatedText = member.updatedAt
+        ? `Stand: ${formatDate(member.updatedAt)}`
+        : "Noch kein Eintrag";
+
+      return `
+        <article
+          class="member-card ${member.hasShirt ? "done" : ""}"
+          data-member-id="${memberId}"
+        >
+
+          <div class="member-top">
+
+            <div class="name-wrapper">
+
+              <h2 class="member-name">
+                ${escapeHtml(member.name)}
+              </h2>
+
+              <div class="member-state">
+                ${statusText}
+              </div>
+
+            </div>
+
+            <label
+              class="switch"
+              aria-label="Hemd für ${escapeHtml(member.name)} vorhanden"
+            >
+
+              <input
+                class="shirt-checkbox"
+                type="checkbox"
+                ${member.hasShirt ? "checked" : ""}
+              >
+
+              <span class="slider"></span>
+
+            </label>
+
+          </div>
+
+          <label><input class="ordered" type="checkbox" ${member.ordered?"checked":""} ${member.hasShirt?"disabled":""}> Bestellt</label>
+          <div class="save-row">
+
+            <span class="saved-information">
+              ${updatedText}
+            </span>
+
+            <button
+              class="save-button"
+              type="button"
+            >
+              Speichern
+            </button>
+
+          </div>
+
+        </article>
+      `;
+    }
+
+
+    function renderMembers() {
+      for(const node of document.querySelectorAll(".toolbar,#memberList"))node.hidden=!project.released;
+      const searchText =
+        state.search.trim().toLowerCase();
+
+      const visibleMembers = MEMBER_NAMES
+        .map(getMember)
+        .filter(member => {
+
+          const matchesSearch =
+            member.name
+              .toLowerCase()
+              .includes(searchText);
+
+          const matchesFilter =
+            state.filter === "all" ||
+
+            (
+              state.filter === "done" &&
+              member.hasShirt
+            ) ||
+
+            (
+              state.filter === "open" &&
+              !member.hasShirt
+            );
+
+          return matchesSearch && matchesFilter;
+        });
+
+
+      if (visibleMembers.length === 0) {
+        memberList.innerHTML = `
+          <div class="empty">
+            Keine passenden Namen gefunden.
+          </div>
+        `;
+      } else {
+        memberList.innerHTML =
+          visibleMembers
+            .map(createMemberCard)
+            .join("");
+      }
+
+
+      updateStatistics();
+      bindMemberEvents();
+    }
+
+
+    function bindMemberEvents() {
+      document
+        .querySelectorAll(".member-card")
+        .forEach(card => {
+
+          const memberId =
+            card.dataset.memberId;
+
+          const checkbox =
+            card.querySelector(".shirt-checkbox");
+
+          const saveButton =
+            card.querySelector(".save-button");
+
+
+          const ordered=card.querySelector(".ordered");
+          function preview(){
+            ordered.disabled=checkbox.checked;
+            if(checkbox.checked)ordered.checked=true;
+
+            card.classList.toggle(
+              "done",
+              checkbox.checked
+            );
+
+            card
+              .querySelector(".member-state")
+              .textContent = checkbox.checked
+                ? "✓ Hemd vorhanden"
+                : ordered.checked ? "Bestellt" : "Noch offen";
+          }
+          checkbox.onchange=ordered.onchange=preview;
+
+
+          saveButton.addEventListener("click", async () => {
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Speichert …";
+
+            try {
+
+              const name =
+                card
+                  .querySelector(".member-name")
+                  .textContent
+                  .trim();
+
+
+              /*
+                merge: true sorgt dafür, dass eventuell vorhandene
+                ältere Felder wie "size" oder "note" nicht gelöscht werden.
+              */
+              await setDoc(
+                doc(
+                  db,
+                  HEMDEN_COLLECTION,
+                  memberId
+                ),
+                {
+                  name: name,
+                  ordered: ordered.checked || checkbox.checked,
+                  hasShirt: checkbox.checked,
+                  updatedAt: serverTimestamp()
+                },
+                {
+                  merge: true
+                }
+              );
+
+
+              showToast(
+                "Eintrag gespeichert",
+                false
+              );
+
+            } catch (error) {
+
+              console.error(
+                "Speichern fehlgeschlagen:",
+                error
+              );
+
+              showToast(
+                "Speichern fehlgeschlagen",
+                true
+              );
+
+              connectionStatus.textContent =
+                `Fehler beim Speichern: ${
+                  error.code || error.message
+                }`;
+
+              connectionStatus.classList.add("error");
+
+            } finally {
+
+              saveButton.disabled = false;
+              saveButton.textContent = "Speichern";
+
+            }
+
+          });
+
+        });
+    }
+
+
+    function showToast(message, isError = false) {
+      toast.textContent = message;
+
+      toast.classList.toggle(
+        "error",
+        isError
+      );
+
+      toast.classList.add("show");
+
+      clearTimeout(showToast.timer);
+
+      showToast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1800);
+    }
+
+
+    searchInput.addEventListener("input", event => {
+      state.search = event.target.value;
+      renderMembers();
+    });
+
+
+    document
+      .querySelectorAll(".filter-button")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          state.filter =
+            button.dataset.filter;
+
+          document
+            .querySelectorAll(".filter-button")
+            .forEach(filterButton => {
+
+              filterButton.classList.toggle(
+                "active",
+                filterButton === button
+              );
+
+            });
+
+          renderMembers();
+
+        });
+
+      });
+
+
+    onAuthStateChanged(auth, async user => {
+
+      if (!user) {
+
+        try {
+
+          await signInAnonymously(auth);
+
+        } catch (error) {
+
+          console.error(
+            "Firebase-Anmeldung fehlgeschlagen:",
+            error
+          );
+
+          connectionStatus.textContent =
+            `Anmeldung fehlgeschlagen: ${
+              error.code || error.message
+            }`;
+
+          connectionStatus.classList.add("error");
+
+        }
+
+        return;
+      }
+
+
+      connectionStatus.classList.remove("error");
+
+      connectionStatus.textContent =
+        "Verbunden – Änderungen werden live aktualisiert.";
+
+
+      onSnapshot(
+        collection(
+          db,
+          HEMDEN_COLLECTION
+        ),
+
+        snapshot => {
+
+          const redraw = !ready || snapshot.docChanges().some(change=>change.doc.id!==projectId);
+          const wasReleased=project.released;
+          state.members = {};
+          project=initial(); ready=true;
+
+          snapshot.forEach(documentSnapshot => {
+
+            if(documentSnapshot.id===projectId){project=documentSnapshot.data();return;}
+            state.members[
+              documentSnapshot.id
+            ] = documentSnapshot.data();
+
+          });
+
+          applyDeadlines(project);
+          refresh();
+          if(redraw || wasReleased!==project.released)renderMembers();
+
+        },
+
+        error => {
+
+          console.error(
+            "Firestore konnte nicht geladen werden:",
+            error
+          );
+
+          connectionStatus.textContent =
+            `Daten konnten nicht geladen werden: ${
+              error.code || error.message
+            }`;
+
+          connectionStatus.classList.add("error");
+
+        }
+      );
+
+    });
+
+
+    renderMembers();
+
+  </script>
+</body>
+</html>
