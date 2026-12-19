@@ -990,7 +990,7 @@
       </article>`).join('');
       const controls=(!closed && p.round===1 || closed && !p.items.length)?button('add',brand?'＋ Marke':'＋ Besticker'):
         closed&&!winner?button('start',leaders.length?'Stichwahl starten':'Neue Runde starten'):'';
-      const content=`<small>Runde ${p.round} · ${Object.keys(p.votes).length} von ${MEMBER_NAMES.length} Stimmen${closed?' · Ende '+end:''}</small>
+      const content=`<small>${p.round>1?'Runde '+p.round+' · ':''}${Object.keys(p.votes).length} von ${MEMBER_NAMES.length} Stimmen${closed?' · Ende '+end:''}</small>
         <div class="ballot"><div>${rows}${controls}</div>${ranking(p,counts)}</div>`;
       return `<section class="panel ${winner?'':'current'}" id="${key}" data-key="${key}">
         <div class="poll-head">
