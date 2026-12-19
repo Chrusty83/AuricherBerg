@@ -609,6 +609,83 @@
         grid-template-columns: 1fr;
       }
     }
+  
+    :root {color-scheme:dark;scroll-padding-top:12px}
+    .panel,dialog {background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;color:var(--text);overflow-wrap:anywhere}
+    .panel {margin:16px 0}
+    dialog {width:min(94%,480px)}
+    dialog::backdrop {background:#050a07cf}
+    #overview {position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+    #overview h2,#overview .step {grid-column:1/-1}
+    #overview h2 {font-size:1rem;margin:0 0 4px;padding-left:14px;font-weight:inherit}
+    @media(max-width:440px){#overview h2 {padding-left:10px;font-size:14px}}
+    #overview a {border:1px solid transparent}
+    #overview a.current {border-color:var(--green)}
+    #overview a.pending {color:var(--text)}
+    #overview small {margin:4px 0 0}
+    #overview time {display:block;color:var(--text);font-size:.9rem;margin-top:8px}
+    #overview .step {display:flex;align-items:center;gap:12px;position:relative}
+    #overview a.step::before {content:"";position:absolute;left:27px;top:-10px;height:9px;border-left:2px solid #8bd28e99}
+    #overview .step b {display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#344238}
+    #overview .current b {background:var(--green);color:#112914}
+    @media(max-width:440px){#overview a[href]{padding:9px;font-size:14px}}
+    #overview a {background:#101812cc;padding:13px;border-radius:12px;color:var(--green);text-decoration:none;overflow-wrap:anywhere}
+    #overview a:hover {background:#101812}
+    small,.panel p {display:block;color:var(--muted);line-height:1.5;margin:8px 0}
+    .panel h2,dialog h2 {margin:0 0 12px;font-size:1.3rem}
+    .panel article,.sub {padding:14px 0;border-top:1px solid var(--border);margin-top:12px}
+    .panel strong {color:var(--green)}
+    .panel p {white-space:pre-wrap}
+    select,dialog input,textarea {display:block;width:100%;min-width:0;background:#111812;border:1px solid #49584c;border-radius:10px;font:inherit;color:white;padding:11px;margin:6px 0 14px}
+    .panel button,dialog button {border:0;background:var(--green);color:#112914;padding:11px 14px;border-radius:10px;font-weight:600;cursor:pointer;margin:6px 4px 0 0}
+    button.secondary {background:#344238;color:#eff8ef}
+    .panel button:hover,dialog button:hover {filter:brightness(1.13)}
+    button:disabled {opacity:.55;cursor:default}
+    #problem {color:var(--red)}
+    summary {cursor:pointer;color:var(--green);padding:10px 0}
+    .title-row {position:relative;z-index:1}
+    .title-row label {display:block;margin-top:22px;font-size:1.125rem;font-weight:600}
+    #person {width:100%;margin:8px 0 0;padding:15px 14px;font-size:1.25rem;min-height:58px}
+    #overview a.current, #polls .current, #orders.current {
+      background:linear-gradient(115deg,#24492f,#182e21);
+      border:1px solid #8bd28e;
+      box-shadow:inset 4px 0 #8bd28e;
+    }
+    #overview a.current {color:#ebffeb}
+    #overview .current small, #polls .current .eyebrow {color:#c6e8cd}
+    #overview h2.current {color:#bcf5bf}
+    #overview a:not(.current), #polls .panel:not(.current), #orders:not(.current) {
+      background:#202422;
+      border:1px solid #414543;
+      color:#c0c5c2;
+      filter:grayscale(1);
+      box-shadow:none;
+    }
+    #overview h2:not(.current), #overview a:not(.current) time {color:#bec2bf;filter:grayscale(1)}
+    #overview a:not(.current):hover {background:#323735}
+    #overview a.current:hover {background:#30583b}
+    #polls .current .eyebrow::after {content:" · Aktuell"}
+    #orders.current .eyebrow {color:#c6e8cd}
+    #orders.complete ~ :is(.toolbar,.members) {filter:grayscale(1)}
+    .poll-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .poll-head .eyebrow {margin:0}
+    .panel .poll-head button {margin:0;padding:9px 12px;font-size:.86rem;background:#14291c;color:#dcf4df;border:1px solid #709877}
+    .panel .poll-head button:disabled {cursor:not-allowed}
+    .ballot {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+    .ranking {margin-top:12px;padding:14px;background:#0b160f88;border-radius:14px}
+    .ranking h3 {margin:0 0 8px;font-size:1rem}
+    .ranking .rank {position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;margin:5px 0 0;padding:10px 7px;text-align:left;background:#ffffff0b;color:var(--text);font-size:.92rem}
+    .rank b {color:var(--green);text-align:center}
+    .rank em {font-style:normal;font-size:.81rem;font-weight:400}
+    .rank .names {display:none;position:absolute;bottom:100%;right:0;width:100%;padding:12px;border:1px solid #709877;border-radius:10px;background:#101912;color:white;line-height:1.5;box-shadow:0 6px 20px #0006;font-weight:400}
+    .ranking .rank:is(:hover,:focus-visible,[aria-expanded=true]) {z-index:2;background:#395c42;filter:none}
+    .rank:is(:focus-visible,[aria-expanded=true]) .names {display:block}
+    @media(hover:hover){
+      .rank:hover .names {display:block}
+      .ranking:has(.rank:hover) .rank:not(:hover) .names {display:none}
+    }
+    @media(max-width:620px){.ballot {grid-template-columns:1fr;gap:4px}}
+    [hidden]{display:none!important}
   </style>
 </head>
 
@@ -616,18 +693,31 @@
   <main class="page">
 
     <section class="hero">
-      <p class="eyebrow">
-        Jungenschaft Illingen
-      </p>
-
-      <h1>
-        Unsere Hemden
-      </h1>
-
-      <p class="intro">
-        Jeder besorgt sein Hemd selbst. Markiere bei deinem Namen,
-        sobald du dein Hemd besorgt hast.
-      </p>
+      <div class="title-row">
+        <div>
+          <p class="eyebrow">Jungenschaft Illingen</p>
+          <h1>JuII Hemden</h1>
+        </div>
+        <label>Ich stimme ab als
+          <select id="person" aria-describedby="voteHint"><option value="">Namen wählen</option></select>
+        </label>
+      </div>
+        <small id="voteHint">Eine Stimme pro Name und Abstimmung. Bis zum Fristende kannst du umwählen. Die Namenswahl erfolgt auf Vertrauensbasis. Im Ranking ist für alle sichtbar, wer wie abgestimmt hat.</small>
+      <nav id="overview" aria-label="Projektablauf und Fristen">Projektstand wird geladen …</nav>
+      </section>
+      <div id="polls"></div>
+      <dialog id="editor">
+        <form id="editForm">
+          <h2 id="heading"></h2>
+          <div id="fields"></div>
+          <p role="alert" id="problem"></p>
+          <button type="button" class="secondary" id="cancel">Abbrechen</button>
+          <button id="submitEdit">Speichern</button>
+        </form>
+      </dialog>
+      <section class="hero" id="orders">
+      <p class="eyebrow">Bestellung, Erhalt &amp; Bestickung</p>
+      <p class="intro" id="orderInfo"></p>
 
       <div class="stats">
 
@@ -637,7 +727,7 @@
           </span>
 
           <span class="stat-label">
-            Hemd besorgt
+            vorhanden
           </span>
         </div>
 
@@ -760,6 +850,7 @@
       doc,
       getFirestore,
       onSnapshot,
+      runTransaction,
       serverTimestamp,
       setDoc
     } from
@@ -836,6 +927,243 @@
       document.getElementById("toast");
 
 
+    
+    const el = id => document.getElementById(id);
+    const esc = escapeHtml;
+    const projectId = "_juii_projekt_v1";
+    const projectRef = doc(db, HEMDEN_COLLECTION, projectId);
+    const person = el("person");
+    for (const name of MEMBER_NAMES) person.add(new Option(name,createMemberId(name)));
+    const emptyPoll = () => ({items:[],votes:{},end:0,round:0});
+    const initial = () => ({brand:emptyPoll(), stitch:emptyPoll(), fitting:"Offen", note:"", released:false});
+    const deadlines = {
+      brand: Date.parse('2027-02-05T00:00:00+01:00'),
+      stitch: Date.parse('2027-03-12T00:00:00+01:00')
+    };
+    function applyDeadlines(data){
+      for(const key of Object.keys(deadlines)){
+        const poll=data[key];
+        if(poll.round<=1 && !(key==='brand' && data.released)){
+          poll.end=deadlines[key];
+          poll.round=1;
+        }
+      }
+      return data;
+    }
+    function deadlineLabel(p){
+      return new Date(p.endedAt || (p.round===1?p.end-1:p.end)).toLocaleString('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'});
+    }
+    let project = initial(), ready = false, timer;
+    function result(p,now=Date.now()){
+      const counts = p.items.map((_,i)=>Object.values(p.votes).filter(v=>v===i).length);
+      const closed = Boolean(p.endedAt) || (p.end>0 && now>=p.end);
+      const top = Math.max(0,...counts);
+      const leaders = counts.flatMap((n,i)=>n===top && n>0?[i]:[]);
+      const winner = closed && leaders.length===1 ? p.items[leaders[0]] : null;
+      return {counts,closed,leaders,winner};
+    }
+    const button = (cmd,label,i='',secondary=false)=>`<button data-action="${cmd}" data-index="${i}" class="${secondary?'secondary':''}">${esc(label)}</button>`;
+    function ranking(p,counts){
+      const sorted=p.items.map((item,i)=>({item,i,count:counts[i]})).sort((a,b)=>b.count-a.count);
+      let place=0;
+      const entries=sorted.map(({item,i,count},index)=>{
+        if(!index || sorted[index-1].count!==count)place=index+1;
+        const names=MEMBER_NAMES.filter(name=>p.votes[createMemberId(name)]===i).join(', ');
+        return `<button type="button" class="rank" aria-expanded="false">
+          <b>${place}.</b><span>${esc(item.name)}</span><em>${count} ${count===1?'Stimme':'Stimmen'}</em>
+          <span class="names">${esc(names || 'Noch keine Stimmen')}</span>
+        </button>`;
+      }).join('');
+      return `<aside class="ranking"><h3>Ranking</h3>${entries || '<small>Noch keine Vorschläge</small>'}</aside>`;
+    }
+    function pollView(key){
+      const p=project[key], brand=key==='brand';
+      const {counts,closed,winner,leaders}=result(p);
+      const title=brand?'Hemdenhersteller':'Besticker';
+      const end=deadlineLabel(p);
+      const status=winner?`Gewählt · ${winner.name}`:closed?(leaders.length?'Gleichstand':'Keine Stimmen'):p.end?`Abstimmung bis ${end}`:'Vorschläge sammeln';
+      const rows=p.items.map((item,i)=>`<article>
+        <b>${esc(item.name)}</b> · <strong>${counts[i]} ${counts[i]===1?'Stimme':'Stimmen'}</strong>
+        <p>${esc(item.info)}</p>
+        ${p.end&&!closed?button('vote',person.value && p.votes[person.value]===i?'✓ Deine Stimme':'Dafür stimmen',i):''}
+        ${button('info','Infos bearbeiten',i,true)}
+      </article>`).join('');
+      const controls=(!closed && p.round===1 || closed && !p.items.length)?button('add',brand?'＋ Marke':'＋ Besticker'):
+        closed&&!winner?button('start',leaders.length?'Stichwahl starten':'Neue Runde starten'):'';
+      const content=`<small>Runde ${p.round} · ${Object.keys(p.votes).length} von ${MEMBER_NAMES.length} Stimmen${closed?' · Ende '+end:''}</small>
+        <div class="ballot"><div>${rows}${controls}</div>${ranking(p,counts)}</div>`;
+      return `<section class="panel ${winner?'':'current'}" id="${key}" data-key="${key}">
+        <div class="poll-head">
+          <p class="eyebrow">${brand?'Hemden':'Stickerei'}</p>
+          ${closed?'':`<button type="button" data-action="finish" ${leaders.length?'':'disabled title="Erst ab einer Stimme möglich"'}>Vorzeitig beenden</button>`}
+        </div>
+        <h2>${title}</h2><strong>${esc(status)}</strong>
+        ${winner?`<p>${esc(winner.info)}</p><details><summary>Ergebnis und Anbieterinfos</summary>${content}</details>`:content}
+        </section>
+        ${brand&&winner?`<section id="fitting" data-key="brand" class="panel ${project.released?'':'current'}">
+          <p class="eyebrow">Schritt 2</p><h2>Testhemden &amp; Anprobe</h2>
+          <strong>${esc(project.fitting)}</strong><p>${esc(project.note)}</p>
+          ${button('fit','Anprobe bearbeiten','',true)}
+          ${!project.released&&['Anprobe abgeschlossen','Keine Testhemden möglich','Anprobe nicht nötig'].includes(project.fitting)?button('release','Bestellung freigeben'):''}
+        </section>`:''}`;
+    }
+    function refresh(){
+      if(!ready)return;
+      const brand=result(project.brand), stitch=result(project.stitch);
+      const members=MEMBER_NAMES.map(getMember);
+      const done=members.filter(m=>m.hasShirt).length;
+      const ordered=members.filter(m=>m.ordered&&!m.hasShirt).length;
+      const pollStep=(key,title,r)=>{
+        const p=project[key];
+        const status=r.winner?'✓ '+esc(r.winner.name):r.closed?'Neue Runde nötig':p.items.length?'Abstimmung läuft':'Vorschläge sammeln';
+        return `<a href="#${key}" class="${r.winner?'':'current'}">${title}
+          <time datetime="${new Date(p.endedAt || p.end-1).toISOString()}">${p.endedAt?'Vorzeitig beendet am':'Bis'} ${deadlineLabel(p)} Uhr</time>
+          <small>${status}</small></a>`;
+      };
+      const total=members.length;
+      const stitched=members.filter(m=>m.embroidered).length;
+      const phase=!brand.winner?1:!project.released?2:done+ordered<total?3:done<total?4:stitched<total?5:6;
+      const step=(n,title,detail)=>`
+        <a href="#${n===2?(brand.winner?'fitting':'brand'):'orders'}" class="step ${phase===n?'current':phase<n?'pending':''}">
+          <b>${phase>n?'✓':n}</b>
+          <span>${title}<small>${phase===n?'Aktuell · ':''}${detail}</small></span>
+        </a>`;
+      el('overview').innerHTML=`
+        <h2 class="step ${brand.winner && stitch.winner?'':'current'}"><b>${brand.winner && stitch.winner?'✓':'1'}</b>Parallele Abstimmungen</h2>
+        ${pollStep('brand','Hersteller wählen',brand)}
+        ${pollStep('stitch','Stickerei wählen',stitch)}
+        ${step(2,'Testhemden & Anprobe',brand.winner?esc(project.fitting):'Nach der Herstellerwahl · Termin offen')}
+        ${step(3,'Hemden bestellen',project.released?`${done+ordered} von ${total} bestellt`:'Nach Klärung der Anprobe · Termin offen')}
+        ${step(4,'Erhalt bestätigen',`${done} von ${total} Hemden vorhanden${done<total?' · Nach Lieferung':''}`)}
+        ${step(5,'Bestickung',`${stitched} von ${total} Hemden bestickt · ${stitch.winner?esc(stitch.winner.name):'Besticker noch offen'}`)}`;
+      const opened=[...document.querySelectorAll('#polls details[open]')].map(d=>d.parentElement.id);
+      el('polls').innerHTML=pollView('brand')+pollView('stitch');
+      el('orders').classList.toggle('current',phase>=3 && phase<=5);
+      el('orders').classList.toggle('complete',phase===6);
+      el('orders').querySelector('.eyebrow').textContent=[
+        'Bestellung, Erhalt & Bestickung','Bestellung, Erhalt & Bestickung',
+        'Aktuell · Hemden bestellen','Aktuell · Erhalt bestätigen',
+        'Aktuell · Bestickung','Alle Hemden bestickt'
+      ][phase-1];
+      for(const id of opened)document.querySelector(`#${id} details`)?.setAttribute('open','');
+      el('orderInfo').textContent=project.released?`Jeder bestellt selbst bei ${brand.winner?.name}. Markiere zuerst „Bestellt“ und bestätige nach Erhalt „Hemd vorhanden“. Markiere „Bestickt“, sobald die Stickerei fertig ist. Speichere jede Änderung.`:'Die Bestellung wird nach Klärung der Testhemden freigegeben. Vorhandene Einträge bleiben erhalten.';
+      clearTimeout(timer);
+      const next=Math.min(...[project.brand.end,project.stitch.end].filter(t=>t>Date.now()));
+      if(isFinite(next))timer=setTimeout(refresh,Math.min(next-Date.now()+50,2e9));
+    }
+    person.onchange=refresh;
+    document.addEventListener('visibilitychange',refresh);
+
+    const stages=['Offen','Angefragt','Testhemden zugesagt','Anprobe läuft','Anprobe abgeschlossen','Keine Testhemden möglich','Anprobe nicht nötig'];
+    const dialog=el('editor');
+    el('cancel').onclick=()=>dialog.close();
+    function closeRankings(){
+      document.querySelectorAll('.rank[aria-expanded="true"]').forEach(row=>row.setAttribute('aria-expanded','false'));
+    }
+    document.addEventListener('click',event=>{
+      const row=event.target.closest('.rank');
+      const expand=row?.getAttribute('aria-expanded')==='false';
+      closeRankings();
+      if(expand)row.setAttribute('aria-expanded','true');
+    });
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){
+        closeRankings();
+        document.activeElement?.closest('.rank')?.blur();
+      }
+    });
+    el('polls').onclick=async event=>{
+      const btn=event.target.closest('button[data-action]');
+      if(!btn)return;
+      const key=btn.closest('section').dataset.key;
+      const action=btn.dataset.action, i=Number(btn.dataset.index);
+      const old=project, before=old[key], voter=person.value;
+      const item=before.items[i];
+      const info=`<label>Kosten, Lieferbedingungen, Kontakt und weitere Infos<textarea name="info" maxlength="1600" rows="5">${action==='info'?esc(item.info):''}</textarea></label>`;
+      async function save(values){
+        await runTransaction(db,async tx=>{
+          const snap=await tx.get(projectRef);
+          const data=applyDeadlines(snap.exists()?snap.data():initial());
+          const p=data[key], r=result(p);
+          function check(ok,msg='Der Stand hat sich geändert. Bitte erneut versuchen.'){
+            if(!ok)throw new Error(msg);
+          }
+          check(p.round===before.round);
+          if(action==='finish'){
+            check(!r.closed && r.leaders.length,'Diese Runde kann nicht mehr beendet werden.');
+            check(p.items.length===before.items.length &&
+              r.counts.every((count,index)=>count===preview.counts[index] && p.items[index].name===before.items[index].name),
+              'Das Ranking hat sich geändert. Bitte schließe das Fenster und prüfe das neue Ergebnis.');
+            p.endedAt=Date.now();
+          }else if(action==='add'){
+            check((!r.closed && p.round===1) || (r.closed && !p.items.length));
+            const name=values.title.trim();
+            check(name&&!p.items.some(x=>x.name.toLowerCase()===name.toLowerCase()),'Bitte einen neuen Namen eingeben.');
+            p.items.push({name,info:values.info.trim()});
+          }else if(action==='info'){
+            check(p.items[i].info===item.info);
+            p.items[i].info=values.info.trim();
+          }else if(action==='start'){
+            check((!p.end||r.closed)&&!r.winner&&p.items.length===before.items.length);
+            const end=new Date(values.end).getTime();
+            check(end>Date.now(),'Bitte einen zukünftigen Termin wählen.');
+            if(r.leaders.length)p.items=r.leaders.map(index=>p.items[index]);
+            p.end=end;
+            delete p.endedAt;
+            p.round++;
+            p.votes={};
+          }else if(action==='vote'){
+            check(p.end&&!r.closed&&p.items[i],'Die Abstimmung ist beendet.');
+            p.votes[voter]=i;
+          }else if(action==='fit'){
+            check(r.winner&&data.note===old.note&&data.fitting===old.fitting&&data.released===old.released);
+            data.note=values.note.trim();
+            data.fitting=values.stage;
+          }else if(action==='release'){
+            check(r.winner&&stages.slice(4).includes(data.fitting));
+            data.released=true;
+          }
+          tx.set(projectRef,data);
+        });
+      }
+      if(action==='vote'){
+        if(!voter){person.focus();showToast('Zuerst deinen Namen auswählen',true);return}
+        btn.disabled=true;
+        try{await save();showToast('Stimme gespeichert')}
+        catch(err){showToast(err.message,true)}
+        finally{btn.disabled=false;refresh()}
+        return;
+      }
+      const preview=result(before);
+      const leadersText=preview.leaders.map(i=>esc(before.items[i].name)).join(', ');
+      const [title,fields]={
+        finish:[`${key==='brand'?'Herstellerwahl':'Bestickerwahl'} vorzeitig beenden?`,
+          `<p>${preview.leaders.length===1?'Gewählt wird':'Gleichstand – Stichwahl erforderlich für'} <strong>${leadersText}</strong>.</p>
+          ${ranking(before,preview.counts)}
+          <p>Das aktuelle Ranking wird übernommen. Danach kann niemand mehr in dieser Runde abstimmen.</p>`],
+        add:['Vorschlag hinzufügen',`<label>${key==='brand'?'Marke':'Besticker'}<input name="title" required maxlength="80"></label>${info}`],
+        info:[item?.name,info],
+        start:['Abstimmungsfrist',`<label>Ende in deiner Ortszeit<input type="datetime-local" name="end" required></label><small>Die meisten Stimmen entscheiden. Bei Gleichstand kommen die Führenden in eine Stichwahl. Jede Runde beginnt ohne Stimmen. Die Frist ist nach dem Start fest.</small>`],
+        fit:['Testhemden & Anprobe',`<label>Stand<select name="stage">${stages.slice(old.released?4:0).map(s=>`<option ${s===old.fitting?'selected':''}>${s}</option>`).join('')}</select></label><label>Termin, Größen, Ansprechpartner oder Hinweise<textarea rows="5" maxlength="1600" name="note">${esc(old.note)}</textarea></label>`],
+        release:['Bestellung freigeben?',`Danach können alle ihre Bestellung und den Erhalt eintragen. Die Freigabe ist dauerhaft.`]
+      }[action];
+      el('heading').textContent=title;
+      el('fields').innerHTML=fields;
+      el('problem').textContent='';
+      el('submitEdit').textContent=action==='finish'?'Jetzt beenden':'Speichern';
+      dialog.showModal();
+      el('editForm').onsubmit=async e=>{
+        e.preventDefault();
+        el('submitEdit').disabled=true;
+        try{
+          await save(Object.fromEntries(new FormData(e.target)));
+          dialog.close();
+          showToast('Gespeichert');
+        }catch(err){el('problem').textContent=err.message}
+        finally{el('submitEdit').disabled=false}
+      };
+    };
+
     function createMemberId(name) {
       return name
         .toLowerCase()
@@ -876,6 +1204,8 @@
 
       return {
         name: name,
+        embroidered: Boolean(storedMember.hasShirt && storedMember.embroidered),
+        ordered: Boolean(storedMember.ordered || storedMember.hasShirt),
         hasShirt: Boolean(storedMember.hasShirt),
         updatedAt: storedMember.updatedAt || null
       };
@@ -917,9 +1247,9 @@
     function createMemberCard(member) {
       const memberId = createMemberId(member.name);
 
-      const statusText = member.hasShirt
+      const statusText = member.embroidered ? "✓ Hemd bestickt" : member.hasShirt
         ? "✓ Hemd vorhanden"
-        : "Hemd noch nicht vorhanden";
+        : member.ordered ? "Bestellt" : "Noch offen";
 
       const updatedText = member.updatedAt
         ? `Stand: ${formatDate(member.updatedAt)}`
@@ -962,6 +1292,8 @@
 
           </div>
 
+          <label><input class="ordered" type="checkbox" ${member.ordered?"checked":""} ${member.hasShirt?"disabled":""}> Bestellt</label>
+          <label><input class="embroidered" type="checkbox" ${member.embroidered?"checked":""} ${member.hasShirt?"":"disabled"}> Bestickt</label>
           <div class="save-row">
 
             <span class="saved-information">
@@ -983,6 +1315,7 @@
 
 
     function renderMembers() {
+      for(const node of document.querySelectorAll(".toolbar,#memberList"))node.hidden=!project.released;
       const searchText =
         state.search.trim().toLowerCase();
 
@@ -1046,7 +1379,13 @@
             card.querySelector(".save-button");
 
 
-          checkbox.addEventListener("change", () => {
+          const ordered=card.querySelector(".ordered");
+          const embroidered=card.querySelector(".embroidered");
+          function preview(){
+            embroidered.disabled=!checkbox.checked;
+            if(!checkbox.checked)embroidered.checked=false;
+            ordered.disabled=checkbox.checked;
+            if(checkbox.checked)ordered.checked=true;
 
             card.classList.toggle(
               "done",
@@ -1055,11 +1394,11 @@
 
             card
               .querySelector(".member-state")
-              .textContent = checkbox.checked
+              .textContent = embroidered.checked ? "✓ Hemd bestickt" : checkbox.checked
                 ? "✓ Hemd vorhanden"
-                : "Hemd noch nicht vorhanden";
-
-          });
+                : ordered.checked ? "Bestellt" : "Noch offen";
+          }
+          checkbox.onchange=ordered.onchange=embroidered.onchange=preview;
 
 
           saveButton.addEventListener("click", async () => {
@@ -1088,6 +1427,8 @@
                 ),
                 {
                   name: name,
+                  ordered: ordered.checked || checkbox.checked,
+                  embroidered: checkbox.checked && embroidered.checked,
                   hasShirt: checkbox.checked,
                   updatedAt: serverTimestamp()
                 },
@@ -1227,17 +1568,23 @@
 
         snapshot => {
 
+          const redraw = !ready || snapshot.docChanges().some(change=>change.doc.id!==projectId);
+          const wasReleased=project.released;
           state.members = {};
+          project=initial(); ready=true;
 
           snapshot.forEach(documentSnapshot => {
 
+            if(documentSnapshot.id===projectId){project=documentSnapshot.data();return;}
             state.members[
               documentSnapshot.id
             ] = documentSnapshot.data();
 
           });
 
-          renderMembers();
+          applyDeadlines(project);
+          refresh();
+          if(redraw || wasReleased!==project.released)renderMembers();
 
         },
 
