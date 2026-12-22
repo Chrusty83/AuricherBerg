@@ -1019,7 +1019,7 @@
       const status=winner?`Gewählt · ${winner.name}`:closed?(leaders.length?'Gleichstand':'Keine Stimmen'):p.end?`Abstimmung bis ${end}`:'Vorschläge sammeln';
       const rows=p.items.map((item,i)=>`<article>
         <div class="offer-head"><span><b>${esc(item.name)}</b> · <strong>${counts[i]} ${counts[i]===1?'Stimme':'Stimmen'}</strong></span>
-          <span class="offer-price" title="Einschließlich anteiliger Einmalkosten bei ${MEMBER_NAMES.length} Hemden">${offerPrice(key,item)}</span>
+          ${brand?'':`<span class="offer-price" title="Einschließlich anteiliger Einmalkosten bei ${MEMBER_NAMES.length} Hemden">${offerPrice(key,item)}</span>`}
         </div>
         <p>${esc(item.info)}</p>
         ${p.end&&!closed?button('vote',person.value && p.votes[person.value]===i?'✓ Deine Stimme':'Dafür stimmen',i):''}
@@ -1125,11 +1125,11 @@
       const old=project, before=old[key], voter=person.value;
       const item=before.items[i];
       const costs=offerCosts(key,action==='info'?item:null);
-      const info=`<label>Preis pro Hemd ohne Einmalkosten (€)
+      const info=(key==='brand'?'':`<label>Preis pro Hemd ohne Einmalkosten (€)
         <input type="number" step="0.01" min="0" name="unit" placeholder="Noch offen" value="${costs.unit===null?'':costs.unit/100}"></label>
         <label>Einmalkosten für alle ${MEMBER_NAMES.length} Hemden (€)
         <input type="number" step="0.01" min="0" name="setup" value="${costs.setup/100}"></label>
-        <small>Die Einmalkosten werden gleichmäßig auf alle Hemden verteilt.</small>
+        <small>Die Einmalkosten werden gleichmäßig auf alle Hemden verteilt.</small>`)+`
         <label>Lieferbedingungen, Kontakt und weitere Infos<textarea name="info" maxlength="1600" rows="5">${action==='info'?esc(item.info):''}</textarea></label>`;
       async function save(values){
         await runTransaction(db,async tx=>{
@@ -1151,12 +1151,12 @@
             check((!r.closed && p.round===1) || (r.closed && !p.items.length));
             const name=values.title.trim();
             check(name&&!p.items.some(x=>x.name.toLowerCase()===name.toLowerCase()),'Bitte einen neuen Namen eingeben.');
-            p.items.push({name,info:values.info.trim(),costs:newCosts()});
+            p.items.push({name,info:values.info.trim(),...(key==='stitch'?{costs:newCosts()}:{})});
           }else if(action==='info'){
             check(p.items[i].info===item.info);
             const latest=offerCosts(key,p.items[i]);
             check(latest.unit===costs.unit && latest.setup===costs.setup);
-            p.items[i].costs=newCosts();
+            if(key==='stitch')p.items[i].costs=newCosts();
             p.items[i].info=values.info.trim();
           }else if(action==='start'){
             check((!p.end||r.closed)&&!r.winner&&p.items.length===before.items.length);
