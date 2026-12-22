@@ -638,6 +638,8 @@
       border-radius:14px;background:#112419;box-shadow:0 3px 8px #0002;
     }
     .ballot article + article {margin-top:16px}
+    .offer-head {display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+    .offer-price {margin-left:auto;text-align:right;font-size:.94rem;font-weight:650;color:#c1efc2;white-space:nowrap}
     .ballot article p:empty {display:none}
     .ballot article button {margin-top:12px;padding:10px 12px;font-size:.94rem}
     .poll-actions {margin-top:20px;padding-top:16px;border-top:1px solid #ffffff36}
@@ -701,6 +703,10 @@
     }
     @media(max-width:620px){.ballot {grid-template-columns:1fr;gap:4px}}
     [hidden]{display:none!important}
+    .turnout {display:block;margin-top:12px}
+    .turnout-track {display:block;background:#ffffff26;height:8px;border-radius:10px;overflow:hidden}
+    .turnout-track i {display:block;background:#94df99;height:100%;border-radius:inherit}
+    .turnout-label {display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:.84rem;margin-top:6px;color:#e1eee2}
   </style>
 </head>
 
@@ -991,6 +997,20 @@
       }).join('');
       return `<aside class="ranking"><h3>Ranking</h3>${entries || '<small>Noch keine Vorschläge</small>'}</aside>`;
     }
+    function offerCosts(key,item){
+      if(item?.costs)return item.costs;
+      // Vorhandenes Angebot für Kragen und Brust einschließlich Stickkarte.
+      if(key==='stitch' && /^mr\.?\s*shirt\s+pforzheim$/i.test(item?.name?.trim()) &&
+         item.info?.includes('71,40') && (item.info.match(/11,90/g)||[]).length>=2)
+        return {unit:2380,setup:7140};
+      return {unit:null,setup:0};
+    }
+    function offerPrice(key,item){
+      const {unit,setup}=offerCosts(key,item);
+      if(unit===null)return 'Preis offen';
+      const price=(unit+setup/MEMBER_NAMES.length)/100;
+      return price.toLocaleString('de-DE',{style:'currency',currency:'EUR'})+' / Hemd';
+    }
     function pollView(key){
       const p=project[key], brand=key==='brand';
       const {counts,closed,winner,leaders}=result(p);
@@ -998,7 +1018,9 @@
       const end=deadlineLabel(p);
       const status=winner?`Gewählt · ${winner.name}`:closed?(leaders.length?'Gleichstand':'Keine Stimmen'):p.end?`Abstimmung bis ${end}`:'Vorschläge sammeln';
       const rows=p.items.map((item,i)=>`<article>
-        <b>${esc(item.name)}</b> · <strong>${counts[i]} ${counts[i]===1?'Stimme':'Stimmen'}</strong>
+        <div class="offer-head"><span><b>${esc(item.name)}</b> · <strong>${counts[i]} ${counts[i]===1?'Stimme':'Stimmen'}</strong></span>
+          <span class="offer-price" title="Einschließlich anteiliger Einmalkosten bei ${MEMBER_NAMES.length} Hemden">${offerPrice(key,item)}</span>
+        </div>
         <p>${esc(item.info)}</p>
         ${p.end&&!closed?button('vote',person.value && p.votes[person.value]===i?'✓ Deine Stimme':'Dafür stimmen',i):''}
         ${button('info','Infos bearbeiten',i,true)}
@@ -1030,11 +1052,18 @@
       const done=members.filter(m=>m.hasShirt).length;
       const ordered=members.filter(m=>m.ordered&&!m.hasShirt).length;
       const pollStep=(key,title,r)=>{
+        const votes=project[key].votes;
+        const count=MEMBER_NAMES.filter(name=>Number.isInteger(votes[createMemberId(name)])).length;
+        const percent=Math.round(100*count/MEMBER_NAMES.length);
         const p=project[key];
         const status=r.winner?'✓ '+esc(r.winner.name):r.closed?'Neue Runde nötig':p.items.length?'Abstimmung läuft':'Vorschläge sammeln';
         return `<a href="#${key}" class="${r.winner?'':'current'}">${title}
           <time datetime="${new Date(p.endedAt || p.end-1).toISOString()}">${p.endedAt?'Vorzeitig beendet am':'Bis'} ${deadlineLabel(p)} Uhr</time>
-          <small>${status}</small></a>`;
+          <small>${status}</small>
+          <span class="turnout">
+            <span class="turnout-track" aria-hidden="true"><i style="width:${percent}%"></i></span>
+            <span class="turnout-label">${count} von ${MEMBER_NAMES.length} abgestimmt</span>
+          </span></a>`;
       };
       const total=members.length;
       const stitched=members.filter(m=>m.embroidered).length;
@@ -1095,7 +1124,13 @@
       const action=btn.dataset.action, i=Number(btn.dataset.index);
       const old=project, before=old[key], voter=person.value;
       const item=before.items[i];
-      const info=`<label>Kosten, Lieferbedingungen, Kontakt und weitere Infos<textarea name="info" maxlength="1600" rows="5">${action==='info'?esc(item.info):''}</textarea></label>`;
+      const costs=offerCosts(key,action==='info'?item:null);
+      const info=`<label>Preis pro Hemd ohne Einmalkosten (€)
+        <input type="number" step="0.01" min="0" name="unit" placeholder="Noch offen" value="${costs.unit===null?'':costs.unit/100}"></label>
+        <label>Einmalkosten für alle ${MEMBER_NAMES.length} Hemden (€)
+        <input type="number" step="0.01" min="0" name="setup" value="${costs.setup/100}"></label>
+        <small>Die Einmalkosten werden gleichmäßig auf alle Hemden verteilt.</small>
+        <label>Lieferbedingungen, Kontakt und weitere Infos<textarea name="info" maxlength="1600" rows="5">${action==='info'?esc(item.info):''}</textarea></label>`;
       async function save(values){
         await runTransaction(db,async tx=>{
           const snap=await tx.get(projectRef);
@@ -1105,6 +1140,7 @@
             if(!ok)throw new Error(msg);
           }
           check(p.round===before.round);
+          const newCosts=()=>({unit:values.unit===''?null:Math.round(Number(values.unit)*100),setup:Math.round(Number(values.setup)*100)});
           if(action==='finish'){
             check(!r.closed && r.leaders.length,'Diese Runde kann nicht mehr beendet werden.');
             check(p.items.length===before.items.length &&
@@ -1115,9 +1151,12 @@
             check((!r.closed && p.round===1) || (r.closed && !p.items.length));
             const name=values.title.trim();
             check(name&&!p.items.some(x=>x.name.toLowerCase()===name.toLowerCase()),'Bitte einen neuen Namen eingeben.');
-            p.items.push({name,info:values.info.trim()});
+            p.items.push({name,info:values.info.trim(),costs:newCosts()});
           }else if(action==='info'){
             check(p.items[i].info===item.info);
+            const latest=offerCosts(key,p.items[i]);
+            check(latest.unit===costs.unit && latest.setup===costs.setup);
+            p.items[i].costs=newCosts();
             p.items[i].info=values.info.trim();
           }else if(action==='start'){
             check((!p.end||r.closed)&&!r.winner&&p.items.length===before.items.length);
