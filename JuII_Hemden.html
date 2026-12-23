@@ -443,6 +443,11 @@
       transition: 0.2s;
     }
 
+    .switch input:focus-visible + .slider {
+      outline: 3px solid var(--green);
+      outline-offset: 2px;
+    }
+
     .switch input:checked + .slider {
       background: var(--green-dark);
     }
@@ -795,6 +800,7 @@
         id="searchInput"
         type="search"
         placeholder="Name suchen …"
+        aria-label="Name suchen"
         autocomplete="off"
       >
 
@@ -848,6 +854,7 @@
   <div
     class="toast"
     id="toast"
+    role="status"
   >
     Gespeichert
   </div>
@@ -930,6 +937,9 @@
 
     const state = {
       members: {},
+      // Umgeschaltet, aber noch nicht gespeichert (je Name nur die geänderten Felder)
+      drafts: {},
+      saving: new Set(),
       filter: "all",
       search: ""
     };
@@ -983,6 +993,30 @@
       const winner = closed && leaders.length===1 ? p.items[leaders[0]] : null;
       return {counts,closed,leaders,winner};
     }
+    function errorText(error){
+      const code=String(error?.code || '').replace(/^.*\//,'');
+      return {
+        'unavailable':'Keine Verbindung. Bitte Internet prüfen und erneut versuchen.',
+        'network-request-failed':'Keine Verbindung. Bitte Internet prüfen und erneut versuchen.',
+        'permission-denied':'Kein Zugriff auf die Datenbank.',
+        'aborted':'Gerade speichert jemand anderes. Bitte erneut versuchen.',
+        'failed-precondition':'Gerade speichert jemand anderes. Bitte erneut versuchen.',
+        'resource-exhausted':'Das Tageslimit der Datenbank ist erreicht. Bitte später erneut versuchen.'
+      }[code] || (code?`Unerwarteter Fehler (${code}).`:error?.message || 'Unbekannter Fehler.');
+    }
+    function setStatus(text,isError=false){
+      connectionStatus.textContent=text;
+      connectionStatus.classList.toggle('error',isError);
+      // Vor dem ersten Laden ist nur der Kopfbereich sichtbar, deshalb steht die Meldung auch dort.
+      if(!ready)el('overview').textContent=text;
+    }
+    let online=false;
+    function showConnection(){
+      if(online)setStatus('Verbunden – Änderungen werden live aktualisiert.');
+      else setStatus(ready
+        ?'Keine Verbindung – der angezeigte Stand kann veraltet sein.'
+        :'Keine Verbindung – der Projektstand wird geladen, sobald du online bist.',true);
+    }
     const button = (cmd,label,i='',secondary=false)=>`<button data-action="${cmd}" data-index="${i}" class="${secondary?'secondary':''}">${esc(label)}</button>`;
     function ranking(p,counts){
       const sorted=p.items.map((item,i)=>({item,i,count:counts[i]})).sort((a,b)=>b.count-a.count);
@@ -990,7 +1024,7 @@
       const entries=sorted.map(({item,i,count},index)=>{
         if(!index || sorted[index-1].count!==count)place=index+1;
         const names=MEMBER_NAMES.filter(name=>p.votes[createMemberId(name)]===i).join(', ');
-        return `<button type="button" class="rank" aria-expanded="false">
+        return `<button type="button" class="rank" data-rank="${i}" aria-expanded="false">
           <b>${place}.</b><span>${esc(item.name)}</span><em>${count} ${count===1?'Stimme':'Stimmen'}</em>
           <span class="names">${esc(names || 'Noch keine Stimmen')}</span>
         </button>`;
@@ -1025,8 +1059,10 @@
         ${p.end&&!closed?button('vote',person.value && p.votes[person.value]===i?'✓ Deine Stimme':'Dafür stimmen',i):''}
         ${button('info','Infos bearbeiten',i,true)}
       </article>`).join('');
-      const controls=(!closed && p.round===1 || closed && !p.items.length)?button('add',brand?'＋ Marke hinzufügen':'＋ Besticker hinzufügen'):
-        closed&&!winner?button('start',leaders.length?'Stichwahl starten':'Neue Runde starten'):'';
+      const canAdd=closed?!leaders.length:p.round===1;
+      const canStart=closed&&!winner&&p.items.length;
+      const controls=(canAdd?button('add',brand?'＋ Marke hinzufügen':'＋ Besticker hinzufügen'):'')+
+        (canStart?button('start',leaders.length?'Stichwahl starten':'Neue Runde starten'):'');
       const content=`<small>${p.round>1?'Runde '+p.round+' · ':''}${Object.keys(p.votes).length} von ${MEMBER_NAMES.length} Stimmen${closed?' · Ende '+end:''}</small>
         <div class="ballot"><div>${rows}</div>${ranking(p,counts)}</div>
         ${controls?`<div class="poll-actions">${controls}</div>`:''}`;
@@ -1044,6 +1080,25 @@
           ${button('fit','Anprobe bearbeiten','',true)}
           ${!project.released&&['Anprobe abgeschlossen','Keine Testhemden möglich','Anprobe nicht nötig'].includes(project.fitting)?button('release','Bestellung freigeben'):''}
         </section>`:''}`;
+    }
+    // Merkt sich Fokus und aufgeklapptes Ranking, weil refresh() den Bereich neu aufbaut.
+    function rememberPosition(){
+      const polls=el('polls');
+      const rankKey=row=>row && [row.closest('section').id,row.dataset.rank];
+      const findRank=k=>k && document.getElementById(k[0])?.querySelector(`.rank[data-rank="${k[1]}"]`);
+      const expanded=rankKey(polls.querySelector('.rank[aria-expanded="true"]'));
+      const active=polls.contains(document.activeElement)?document.activeElement:null;
+      const focusedRank=active?.matches('.rank')?rankKey(active):null;
+      const section=active?.closest('section')?.id;
+      const {action,index}=active?.dataset || {};
+      const isSummary=active?.matches('summary');
+      return ()=>{
+        findRank(expanded)?.setAttribute('aria-expanded','true');
+        const target=focusedRank?findRank(focusedRank):
+          action?document.getElementById(section)?.querySelector(`[data-action="${action}"][data-index="${index}"],[data-action="${action}"]:not([data-index])`):
+          isSummary?document.getElementById(section)?.querySelector('summary'):null;
+        target?.focus({preventScroll:true});
+      };
     }
     function refresh(){
       if(!ready)return;
@@ -1082,6 +1137,7 @@
         ${step(4,'Erhalt bestätigen',`${done} von ${total} Hemden vorhanden${done<total?' · Nach Lieferung':''}`)}
         ${step(5,'Bestickung',`${stitched} von ${total} Hemden bestickt · ${stitch.winner?esc(stitch.winner.name):'Besticker noch offen'}`)}`;
       const opened=[...document.querySelectorAll('#polls details[open]')].map(d=>d.parentElement.id);
+      const restore=rememberPosition();
       el('polls').innerHTML=pollView('brand')+pollView('stitch');
       el('orders').classList.toggle('current',phase>=3 && phase<=5);
       el('orders').classList.toggle('complete',phase===6);
@@ -1091,6 +1147,7 @@
         'Aktuell · Bestickung','Alle Hemden bestickt'
       ][phase-1];
       for(const id of opened)document.querySelector(`#${id} details`)?.setAttribute('open','');
+      restore();
       el('orderInfo').textContent=project.released?`Jeder bestellt selbst bei ${brand.winner?.name}. Markiere zuerst „Bestellt“ und bestätige nach Erhalt „Hemd vorhanden“. Markiere „Bestickt“, sobald die Stickerei fertig ist. Speichere jede Änderung.`:'Die Bestellung wird nach Klärung der Testhemden freigegeben. Vorhandene Einträge bleiben erhalten.';
       clearTimeout(timer);
       const next=Math.min(...[project.brand.end,project.stitch.end].filter(t=>t>Date.now()));
@@ -1101,6 +1158,7 @@
 
     const stages=['Offen','Angefragt','Testhemden zugesagt','Anprobe läuft','Anprobe abgeschlossen','Keine Testhemden möglich','Anprobe nicht nötig'];
     const dialog=el('editor');
+    let dialogSession=0;
     el('cancel').onclick=()=>dialog.close();
     function closeRankings(){
       document.querySelectorAll('.rank[aria-expanded="true"]').forEach(row=>row.setAttribute('aria-expanded','false'));
@@ -1136,7 +1194,7 @@
           const snap=await tx.get(projectRef);
           const data=applyDeadlines(snap.exists()?snap.data():initial());
           const p=data[key], r=result(p);
-          function check(ok,msg='Der Stand hat sich geändert. Bitte erneut versuchen.'){
+          function check(ok,msg='Der Stand hat sich inzwischen geändert. Bitte schließe das Fenster und öffne es neu.'){
             if(!ok)throw new Error(msg);
           }
           check(p.round===before.round);
@@ -1148,7 +1206,7 @@
               'Das Ranking hat sich geändert. Bitte schließe das Fenster und prüfe das neue Ergebnis.');
             p.endedAt=Date.now();
           }else if(action==='add'){
-            check((!r.closed && p.round===1) || (r.closed && !p.items.length));
+            check(r.closed?!r.leaders.length:p.round===1);
             const name=values.title.trim();
             check(name&&!p.items.some(x=>x.name.toLowerCase()===name.toLowerCase()),'Bitte einen neuen Namen eingeben.');
             p.items.push({name,info:values.info.trim(),...(key==='stitch'?{costs:newCosts()}:{})});
@@ -1185,7 +1243,7 @@
         if(!voter){person.focus();showToast('Zuerst deinen Namen auswählen',true);return}
         btn.disabled=true;
         try{await save();showToast('Stimme gespeichert')}
-        catch(err){showToast(err.message,true)}
+        catch(err){showToast(errorText(err),true)}
         finally{btn.disabled=false;refresh()}
         return;
       }
@@ -1206,16 +1264,21 @@
       el('fields').innerHTML=fields;
       el('problem').textContent='';
       el('submitEdit').textContent=action==='finish'?'Jetzt beenden':'Speichern';
+      el('submitEdit').disabled=false;
+      const session=++dialogSession;
       dialog.showModal();
       el('editForm').onsubmit=async e=>{
         e.preventDefault();
         el('submitEdit').disabled=true;
         try{
           await save(Object.fromEntries(new FormData(e.target)));
-          dialog.close();
+          if(session===dialogSession)dialog.close();
           showToast('Gespeichert');
-        }catch(err){el('problem').textContent=err.message}
-        finally{el('submitEdit').disabled=false}
+        }catch(err){
+          if(session===dialogSession && dialog.open)el('problem').textContent=errorText(err);
+          else showToast(errorText(err),true);
+        }
+        finally{if(session===dialogSession)el('submitEdit').disabled=false}
       };
     };
 
@@ -1267,6 +1330,55 @@
     }
 
 
+    // Gespeicherter Stand plus eigene, noch nicht gespeicherte Umschaltungen.
+    function getEditedMember(name) {
+      const stored = getMember(name);
+      const edited = { ...stored, ...state.drafts[createMemberId(name)] };
+
+      edited.ordered = edited.ordered || edited.hasShirt;
+      edited.embroidered = edited.hasShirt && edited.embroidered;
+      edited.unsaved = ["hasShirt", "ordered", "embroidered"]
+        .some(field => edited[field] !== stored[field]);
+
+      return edited;
+    }
+
+
+    // Entfernt Umschaltungen, die dem gespeicherten Stand entsprechen.
+    function cleanDrafts() {
+      for (const name of MEMBER_NAMES) {
+        const memberId = createMemberId(name);
+        const draft = state.drafts[memberId];
+
+        if (!draft || state.saving.has(memberId)) continue;
+
+        const stored = getMember(name);
+
+        for (const field of Object.keys(draft)) {
+          if (draft[field] === stored[field]) delete draft[field];
+        }
+
+        if (!Object.keys(draft).length) delete state.drafts[memberId];
+      }
+    }
+
+
+    function memberStateText(member) {
+      return member.embroidered ? "✓ Hemd bestickt" : member.hasShirt
+        ? "✓ Hemd vorhanden"
+        : member.ordered ? "Bestellt" : "Noch offen";
+    }
+
+
+    function memberInfoText(member) {
+      if (member.unsaved) return "Noch nicht gespeichert";
+
+      return member.updatedAt
+        ? `Stand: ${formatDate(member.updatedAt)}`
+        : "Noch kein Eintrag";
+    }
+
+
     function updateStatistics() {
       const members = MEMBER_NAMES.map(getMember);
 
@@ -1302,13 +1414,9 @@
     function createMemberCard(member) {
       const memberId = createMemberId(member.name);
 
-      const statusText = member.embroidered ? "✓ Hemd bestickt" : member.hasShirt
-        ? "✓ Hemd vorhanden"
-        : member.ordered ? "Bestellt" : "Noch offen";
-
-      const updatedText = member.updatedAt
-        ? `Stand: ${formatDate(member.updatedAt)}`
-        : "Noch kein Eintrag";
+      const statusText = memberStateText(member);
+      const updatedText = memberInfoText(member);
+      const saving = state.saving.has(memberId);
 
       return `
         <article
@@ -1358,8 +1466,9 @@
             <button
               class="save-button"
               type="button"
+              ${saving ? "disabled" : ""}
             >
-              Speichern
+              ${saving ? "Speichert …" : "Speichern"}
             </button>
 
           </div>
@@ -1370,6 +1479,7 @@
 
 
     function renderMembers() {
+      cleanDrafts();
       for(const node of document.querySelectorAll(".toolbar,#memberList"))node.hidden=!project.released;
       const searchText =
         state.search.trim().toLowerCase();
@@ -1409,7 +1519,7 @@
       } else {
         memberList.innerHTML =
           visibleMembers
-            .map(createMemberCard)
+            .map(member => createMemberCard(getEditedMember(member.name)))
             .join("");
       }
 
@@ -1436,96 +1546,85 @@
 
           const ordered=card.querySelector(".ordered");
           const embroidered=card.querySelector(".embroidered");
-          function preview(){
-            embroidered.disabled=!checkbox.checked;
-            if(!checkbox.checked)embroidered.checked=false;
-            ordered.disabled=checkbox.checked;
-            if(checkbox.checked)ordered.checked=true;
+          const name = MEMBER_NAMES.find(
+            entry => createMemberId(entry) === memberId
+          );
 
-            card.classList.toggle(
-              "done",
-              checkbox.checked
-            );
+          function preview() {
+            const member = getEditedMember(name);
 
-            card
-              .querySelector(".member-state")
-              .textContent = embroidered.checked ? "✓ Hemd bestickt" : checkbox.checked
-                ? "✓ Hemd vorhanden"
-                : ordered.checked ? "Bestellt" : "Noch offen";
+            checkbox.checked = member.hasShirt;
+            ordered.checked = member.ordered;
+            ordered.disabled = member.hasShirt;
+            embroidered.checked = member.embroidered;
+            embroidered.disabled = !member.hasShirt;
+
+            card.classList.toggle("done", member.hasShirt);
+            card.querySelector(".member-state").textContent =
+              memberStateText(member);
+            card.querySelector(".saved-information").textContent =
+              memberInfoText(member);
           }
-          checkbox.onchange=ordered.onchange=embroidered.onchange=preview;
 
+          function edit(field, input) {
+            (state.drafts[memberId] ||= {})[field] = input.checked;
+            cleanDrafts();
+            preview();
+          }
+
+          checkbox.onchange = () => edit("hasShirt", checkbox);
+          ordered.onchange = () => edit("ordered", ordered);
+          embroidered.onchange = () => edit("embroidered", embroidered);
 
           saveButton.addEventListener("click", async () => {
+            if (state.saving.has(memberId)) return;
 
+            const { hasShirt, ordered, embroidered } = getEditedMember(name);
+            const sentDraft = { ...state.drafts[memberId] };
+
+            state.saving.add(memberId);
             saveButton.disabled = true;
             saveButton.textContent = "Speichert …";
 
+            if (!online) {
+              showToast("Offline: Seite offen lassen, bis gespeichert ist", true);
+            }
+
             try {
-
-              const name =
-                card
-                  .querySelector(".member-name")
-                  .textContent
-                  .trim();
-
-
               /*
                 merge: true sorgt dafür, dass eventuell vorhandene
                 ältere Felder wie "size" oder "note" nicht gelöscht werden.
               */
               await setDoc(
-                doc(
-                  db,
-                  HEMDEN_COLLECTION,
-                  memberId
-                ),
+                doc(db, HEMDEN_COLLECTION, memberId),
                 {
-                  name: name,
-                  ordered: ordered.checked || checkbox.checked,
-                  embroidered: checkbox.checked && embroidered.checked,
-                  hasShirt: checkbox.checked,
+                  name,
+                  ordered,
+                  embroidered,
+                  hasShirt,
                   updatedAt: serverTimestamp()
                 },
-                {
-                  merge: true
-                }
+                { merge: true }
               );
 
+              // Während des Speicherns erneut Umgeschaltetes bleibt erhalten.
+              const draft = state.drafts[memberId] || {};
 
-              showToast(
-                "Eintrag gespeichert",
-                false
-              );
+              for (const field of Object.keys(sentDraft)) {
+                if (draft[field] === sentDraft[field]) delete draft[field];
+              }
 
+              showToast("Eintrag gespeichert");
+              showConnection();
             } catch (error) {
-
-              console.error(
-                "Speichern fehlgeschlagen:",
-                error
-              );
-
-              showToast(
-                "Speichern fehlgeschlagen",
-                true
-              );
-
-              connectionStatus.textContent =
-                `Fehler beim Speichern: ${
-                  error.code || error.message
-                }`;
-
-              connectionStatus.classList.add("error");
-
+              console.error("Speichern fehlgeschlagen:", error);
+              showToast("Speichern fehlgeschlagen", true);
+              setStatus(`Fehler beim Speichern: ${errorText(error)}`, true);
             } finally {
-
-              saveButton.disabled = false;
-              saveButton.textContent = "Speichern";
-
+              state.saving.delete(memberId);
+              renderMembers();
             }
-
           });
-
         });
     }
 
@@ -1544,7 +1643,7 @@
 
       showToast.timer = setTimeout(() => {
         toast.classList.remove("show");
-      }, 1800);
+      }, isError ? 5000 : 1800);
     }
 
 
@@ -1581,85 +1680,76 @@
       });
 
 
+    let stopListening = null;
+
     onAuthStateChanged(auth, async user => {
+      stopListening?.();
+      stopListening = null;
 
       if (!user) {
-
         try {
-
           await signInAnonymously(auth);
-
         } catch (error) {
-
-          console.error(
-            "Firebase-Anmeldung fehlgeschlagen:",
-            error
-          );
-
-          connectionStatus.textContent =
-            `Anmeldung fehlgeschlagen: ${
-              error.code || error.message
-            }`;
-
-          connectionStatus.classList.add("error");
-
+          console.error("Firebase-Anmeldung fehlgeschlagen:", error);
+          setStatus(`Anmeldung fehlgeschlagen: ${errorText(error)}`, true);
         }
 
         return;
       }
 
-
-      connectionStatus.classList.remove("error");
-
-      connectionStatus.textContent =
-        "Verbunden – Änderungen werden live aktualisiert.";
-
-
-      onSnapshot(
-        collection(
-          db,
-          HEMDEN_COLLECTION
-        ),
-
+      stopListening = onSnapshot(
+        collection(db, HEMDEN_COLLECTION),
+        // Meldet auch, wenn die Verbindung abbricht oder zurückkommt.
+        { includeMetadataChanges: true },
         snapshot => {
+          const wasOnline = online;
+          online = !snapshot.metadata.fromCache;
 
-          const redraw = !ready || snapshot.docChanges().some(change=>change.doc.id!==projectId);
-          const wasReleased=project.released;
+          // Ohne Verbindung liefert Firestore zuerst eine leere Liste.
+          // Sie darf nicht als echter Projektstand erscheinen.
+          if (!ready && !online && snapshot.empty) {
+            showConnection();
+            return;
+          }
+
+          const first = !ready;
+          const changes = snapshot.docChanges();
+
+          ready = true;
+          if (first || wasOnline !== online) showConnection();
+          if (!first && !changes.length) return;
+
+          const wasReleased = project.released;
+          const redraw = first ||
+            changes.some(change => change.doc.id !== projectId);
+
           state.members = {};
-          project=initial(); ready=true;
+          project = initial();
 
           snapshot.forEach(documentSnapshot => {
+            // "estimate": Während des Speicherns gibt es noch keine Serverzeit.
+            const data = documentSnapshot.data({
+              serverTimestamps: "estimate"
+            });
 
-            if(documentSnapshot.id===projectId){project=documentSnapshot.data();return;}
-            state.members[
-              documentSnapshot.id
-            ] = documentSnapshot.data();
-
+            if (documentSnapshot.id === projectId) project = data;
+            else state.members[documentSnapshot.id] = data;
           });
 
           applyDeadlines(project);
           refresh();
-          if(redraw || wasReleased!==project.released)renderMembers();
 
+          if (redraw || wasReleased !== project.released) renderMembers();
         },
-
         error => {
-
-          console.error(
-            "Firestore konnte nicht geladen werden:",
-            error
+          console.error("Firestore konnte nicht geladen werden:", error);
+          online = false;
+          setStatus(
+            `Daten konnten nicht geladen werden: ${errorText(error)} Bitte Seite neu laden.`,
+            true
           );
-
-          connectionStatus.textContent =
-            `Daten konnten nicht geladen werden: ${
-              error.code || error.message
-            }`;
-
-          connectionStatus.classList.add("error");
-
         }
       );
-
     });
 
 
