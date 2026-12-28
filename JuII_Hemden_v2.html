@@ -629,6 +629,14 @@
     #overview a.pending {color:var(--text)}
     #overview small {margin:4px 0 0}
     #overview time {display:block;color:var(--text);font-size:.9rem;margin-top:8px}
+    #overview .days-left {float:right;margin:0 0 4px 8px;text-align:center;font-size:.8rem;line-height:1.1;color:#c6e8cd}
+    #overview .days-left strong {display:block;font-size:2.3rem;line-height:1;font-weight:850;color:var(--green)}
+    #overview .turnout {clear:both}
+    @media(max-width:440px){
+      #overview .days-left {margin-left:4px}
+      #overview .days-left strong {font-size:1.8rem}
+      #overview time {clear:both}
+    }
     #overview .step {display:flex;align-items:center;gap:12px;position:relative}
     #overview a.step::before {content:"";position:absolute;left:27px;top:-10px;height:9px;border-left:2px solid #8bd28e99}
     #overview .step b {display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#344238}
@@ -984,6 +992,11 @@
     function deadlineLabel(p){
       return new Date(p.endedAt || (p.round===1?p.end-1:p.end)).toLocaleString('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'});
     }
+    // Kalendertage in deutscher Zeit bis zum letzten Abstimmungstag; 0 = heute ist der letzte Tag.
+    function daysLeft(p,now=Date.now()){
+      const day=t=>Date.parse(new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}));
+      return Math.round((day(p.end-1)-day(now))/864e5);
+    }
     let project = initial(), ready = false, timer;
     function result(p,now=Date.now()){
       const counts = p.items.map((_,i)=>Object.values(p.votes).filter(v=>v===i).length);
@@ -1112,7 +1125,9 @@
         const percent=Math.round(100*count/MEMBER_NAMES.length);
         const p=project[key];
         const status=r.winner?'✓ '+esc(r.winner.name):r.closed?'Neue Runde nötig':p.items.length?'Abstimmung läuft':'Vorschläge sammeln';
-        return `<a href="#${key}" class="${r.winner?'':'current'}">${title}
+        const days=daysLeft(p);
+        const left=r.closed?'':`<span class="days-left"><strong>${days}</strong> ${days===1?'Tag':'Tage'}</span>`;
+        return `<a href="#${key}" class="${r.winner?'':'current'}">${left}${title}
           <time datetime="${new Date(p.endedAt || p.end-1).toISOString()}">${p.endedAt?'Vorzeitig beendet am':'Bis'} ${deadlineLabel(p)} Uhr</time>
           <small>${status}</small>
           <span class="turnout">
@@ -1151,7 +1166,7 @@
       el('orderInfo').textContent=project.released?`Jeder bestellt selbst bei ${brand.winner?.name}. Markiere zuerst „Bestellt“ und bestätige nach Erhalt „Hemd vorhanden“. Markiere „Bestickt“, sobald die Stickerei fertig ist. Speichere jede Änderung.`:'Die Bestellung wird nach Klärung der Testhemden freigegeben. Vorhandene Einträge bleiben erhalten.';
       clearTimeout(timer);
       const next=Math.min(...[project.brand.end,project.stitch.end].filter(t=>t>Date.now()));
-      if(isFinite(next))timer=setTimeout(refresh,Math.min(next-Date.now()+50,2e9));
+      if(isFinite(next))timer=setTimeout(refresh,Math.min(next-Date.now()+50,36e5)); // mindestens stündlich, damit die Resttage stimmen
     }
     person.onchange=refresh;
     document.addEventListener('visibilitychange',refresh);
