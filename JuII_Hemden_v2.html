@@ -702,6 +702,12 @@
     .panel .poll-head button {margin:0;padding:9px 12px;font-size:.86rem;background:#14291c;color:#dcf4df;border:1px solid #709877}
     .panel .poll-head button:disabled {cursor:not-allowed}
     .ballot {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+    .wishes {display:grid;gap:8px;margin-top:12px}
+    .panel .wishes button {display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:14px;text-align:left;background:#112419;color:var(--text);border:1px solid #52745c;border-radius:12px;font-size:1rem}
+    .panel .wishes button::before {content:"";display:grid;place-items:center;flex:none;width:24px;height:24px;border:2px solid #8bd28e;border-radius:6px;font-weight:800;line-height:1}
+    .panel .wishes button[aria-pressed=true] {background:#2c5a38;border-color:var(--green)}
+    .panel .wishes button[aria-pressed=true]::before {content:"✓";background:var(--green);color:#112914}
+    #overview a.wide {grid-column:1/-1}
     .ranking {margin-top:12px;padding:14px;background:#0b160f88;border-radius:14px}
     .ranking h3 {margin:0 0 8px;font-size:1rem}
     .ranking .rank {position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;margin:5px 0 0;padding:10px 7px;text-align:left;background:#ffffff0b;color:var(--text);font-size:.92rem}
@@ -736,7 +742,7 @@
           <select id="person" aria-describedby="voteHint"><option value="">Namen wählen</option></select>
         </label>
       </div>
-        <small id="voteHint">Eine Stimme pro Name und Abstimmung. Bis zum Fristende kannst du umwählen. Die Namenswahl erfolgt auf Vertrauensbasis. Im Ranking ist für alle sichtbar, wer wie abgestimmt hat.</small>
+        <small id="voteHint">Eine Stimme pro Name und Abstimmung, nur bei „Warum nur Hemden?“ sind mehrere Antworten möglich. Bis zum Fristende kannst du umwählen. Die Namenswahl erfolgt auf Vertrauensbasis. Im Ranking ist für alle sichtbar, wer wie abgestimmt hat.</small>
       <nav id="overview" aria-label="Projektablauf und Fristen">Projektstand wird geladen …</nav>
       </section>
       <div id="polls"></div>
@@ -971,6 +977,18 @@
     const esc = escapeHtml;
     const projectId = "_juii_projekt_v1";
     const projectRef = doc(db, HEMDEN_COLLECTION, projectId);
+    // Zusatzfrage mit Mehrfachauswahl. Eigenes Dokument, damit die Projektdaten unberührt bleiben:
+    // je Name ein Feld mit der Liste der gewählten Schlüssel.
+    const wishId = "_juii_wuensche_v1";
+    const wishRef = doc(db, HEMDEN_COLLECTION, wishId);
+    const wishEnd = Date.parse('2027-02-05T00:00:00+01:00');
+    const wishItems = [
+      {key:'hoody',name:'Hoody'},
+      {key:'t-shirt',name:'T-Shirt'},
+      {key:'jacke',name:'Jacke'},
+      {key:'unterhose',name:'Unterhose'}
+    ];
+    let wishes = {};
     const person = el("person");
     for (const name of MEMBER_NAMES) person.add(new Option(name,createMemberId(name)));
     const emptyPoll = () => ({items:[],votes:{},end:0,round:0});
@@ -1036,7 +1054,7 @@
       let place=0;
       const entries=sorted.map(({item,i,count},index)=>{
         if(!index || sorted[index-1].count!==count)place=index+1;
-        const names=MEMBER_NAMES.filter(name=>p.votes[createMemberId(name)]===i).join(', ');
+        const names=MEMBER_NAMES.filter(name=>[p.votes[createMemberId(name)]].flat().includes(i)).join(', ');
         return `<button type="button" class="rank" data-rank="${i}" aria-expanded="false">
           <b>${place}.</b><span>${esc(item.name)}</span><em>${count} ${count===1?'Stimme':'Stimmen'}</em>
           <span class="names">${esc(names || 'Noch keine Stimmen')}</span>
@@ -1094,6 +1112,42 @@
           ${!project.released&&['Anprobe abgeschlossen','Keine Testhemden möglich','Anprobe nicht nötig'].includes(project.fitting)?button('release','Bestellung freigeben'):''}
         </section>`:''}`;
     }
+    function wishPoll(){
+      const votes={};
+      for(const name of MEMBER_NAMES){
+        const id=createMemberId(name);
+        const chosen=wishItems.flatMap((item,i)=>wishes[id]?.includes(item.key)?[i]:[]);
+        if(chosen.length)votes[id]=chosen;
+      }
+      const counts=wishItems.map((_,i)=>Object.values(votes).filter(v=>v.includes(i)).length);
+      return {items:wishItems,votes,counts,end:wishEnd,round:1,closed:Date.now()>=wishEnd};
+    }
+    function wishView(){
+      const p=wishPoll();
+      const mine=p.votes[person.value] || [];
+      const options=p.closed?'':`<div class="wishes">${p.items.map((item,i)=>
+        `<button type="button" data-action="wish" data-index="${i}" aria-pressed="${mine.includes(i)}">${esc(item.name)}</button>`).join('')}</div>`;
+      return `<section class="panel ${p.closed?'':'current'}" id="wish" data-key="wish">
+        <p class="eyebrow">Sonstige Kleidung</p>
+        <h2>Warum nur Hemden, ich bräuchte auch mal wieder:</h2>
+        <strong>${p.closed?'Abstimmung beendet':`Abstimmung bis ${deadlineLabel(p)}`}</strong>
+        <small>${p.closed?'':'Mehrere Antworten möglich, jeder Tipp wird sofort gespeichert. '}${Object.keys(p.votes).length} von ${MEMBER_NAMES.length} haben abgestimmt.</small>
+        <div class="ballot">${options}${ranking(p,p.counts)}</div>
+      </section>`;
+    }
+    async function toggleWish(i){
+      const voter=person.value;
+      if(!voter){person.focus();showToast('Zuerst deinen Namen auswählen',true);return}
+      const p=wishPoll();
+      if(p.closed){refresh();showToast('Die Abstimmung ist beendet.',true);return}
+      const mine=p.votes[voter] || [];
+      const chosen=wishItems.filter((_,n)=>mine.includes(n)!==(n===i)).map(item=>item.key);
+      if(!online)showToast('Offline: Seite offen lassen, bis gespeichert ist',true);
+      try{
+        await setDoc(wishRef,{[voter]:chosen},{merge:true});
+        showToast('Auswahl gespeichert');
+      }catch(err){showToast(errorText(err),true)}
+    }
     // Merkt sich Fokus und aufgeklapptes Ranking, weil refresh() den Bereich neu aufbaut.
     function rememberPosition(){
       const polls=el('polls');
@@ -1119,15 +1173,15 @@
       const members=MEMBER_NAMES.map(getMember);
       const done=members.filter(m=>m.hasShirt).length;
       const ordered=members.filter(m=>m.ordered&&!m.hasShirt).length;
-      const pollStep=(key,title,r)=>{
-        const votes=project[key].votes;
-        const count=MEMBER_NAMES.filter(name=>Number.isInteger(votes[createMemberId(name)])).length;
+      const wish=wishPoll();
+      const pollStep=(key,title,r,p=project[key])=>{
+        const count=MEMBER_NAMES.filter(name=>p.votes[createMemberId(name)]!==undefined).length;
         const percent=Math.round(100*count/MEMBER_NAMES.length);
-        const p=project[key];
-        const status=r.winner?'✓ '+esc(r.winner.name):r.closed?'Neue Runde nötig':p.items.length?'Abstimmung läuft':'Vorschläge sammeln';
+        const settled=r.winner || key==='wish' && r.closed;
+        const status=key==='wish'?(r.closed?'✓ Beendet':'Mehrfachauswahl läuft'):r.winner?'✓ '+esc(r.winner.name):r.closed?'Neue Runde nötig':p.items.length?'Abstimmung läuft':'Vorschläge sammeln';
         const days=daysLeft(p);
         const left=r.closed?'':`<span class="days-left"><strong>${days}</strong> ${days===1?'Tag':'Tage'}</span>`;
-        return `<a href="#${key}" class="${r.winner?'':'current'}">${left}${title}
+        return `<a href="#${key}" class="${key==='wish'?'wide ':''}${settled?'':'current'}">${left}${title}
           <time datetime="${new Date(p.endedAt || p.end-1).toISOString()}">${p.endedAt?'Vorzeitig beendet am':'Bis'} ${deadlineLabel(p)} Uhr</time>
           <small>${status}</small>
           <span class="turnout">
@@ -1143,17 +1197,19 @@
           <b>${phase>n?'✓':n}</b>
           <span>${title}<small>${phase===n?'Aktuell · ':''}${detail}</small></span>
         </a>`;
+      const pollsDone=brand.winner && stitch.winner && wish.closed;
       el('overview').innerHTML=`
-        <h2 class="step ${brand.winner && stitch.winner?'':'current'}"><b>${brand.winner && stitch.winner?'✓':'1'}</b>Parallele Abstimmungen</h2>
+        <h2 class="step ${pollsDone?'':'current'}"><b>${pollsDone?'✓':'1'}</b>Parallele Abstimmungen</h2>
         ${pollStep('brand','Hersteller wählen',brand)}
         ${pollStep('stitch','Stickerei wählen',stitch)}
+        ${pollStep('wish','Warum nur Hemden?',wish,wish)}
         ${step(2,'Testhemden & Anprobe',brand.winner?esc(project.fitting):'Nach der Herstellerwahl · Termin offen')}
         ${step(3,'Hemden bestellen',project.released?`${done+ordered} von ${total} bestellt`:'Nach Klärung der Anprobe · Termin offen')}
         ${step(4,'Erhalt bestätigen',`${done} von ${total} Hemden vorhanden${done<total?' · Nach Lieferung':''}`)}
         ${step(5,'Bestickung',`${stitched} von ${total} Hemden bestickt · ${stitch.winner?esc(stitch.winner.name):'Besticker noch offen'}`)}`;
       const opened=[...document.querySelectorAll('#polls details[open]')].map(d=>d.parentElement.id);
       const restore=rememberPosition();
-      el('polls').innerHTML=pollView('brand')+pollView('stitch');
+      el('polls').innerHTML=pollView('brand')+pollView('stitch')+wishView();
       el('orders').classList.toggle('current',phase>=3 && phase<=5);
       el('orders').classList.toggle('complete',phase===6);
       el('orders').querySelector('.eyebrow').textContent=[
@@ -1165,7 +1221,7 @@
       restore();
       el('orderInfo').textContent=project.released?`Jeder bestellt selbst bei ${brand.winner?.name}. Markiere zuerst „Bestellt“ und bestätige nach Erhalt „Hemd vorhanden“. Markiere „Bestickt“, sobald die Stickerei fertig ist. Speichere jede Änderung.`:'Die Bestellung wird nach Klärung der Testhemden freigegeben. Vorhandene Einträge bleiben erhalten.';
       clearTimeout(timer);
-      const next=Math.min(...[project.brand.end,project.stitch.end].filter(t=>t>Date.now()));
+      const next=Math.min(...[project.brand.end,project.stitch.end,wishEnd].filter(t=>t>Date.now()));
       if(isFinite(next))timer=setTimeout(refresh,Math.min(next-Date.now()+50,36e5)); // mindestens stündlich, damit die Resttage stimmen
     }
     person.onchange=refresh;
@@ -1195,6 +1251,7 @@
       if(!btn)return;
       const key=btn.closest('section').dataset.key;
       const action=btn.dataset.action, i=Number(btn.dataset.index);
+      if(action==='wish')return toggleWish(i);
       const old=project, before=old[key], voter=person.value;
       const item=before.items[i];
       const costs=offerCosts(key,action==='info'?item:null);
@@ -1736,10 +1793,11 @@
 
           const wasReleased = project.released;
           const redraw = first ||
-            changes.some(change => change.doc.id !== projectId);
+            changes.some(change => ![projectId, wishId].includes(change.doc.id));
 
           state.members = {};
           project = initial();
+          wishes = {};
 
           snapshot.forEach(documentSnapshot => {
             // "estimate": Während des Speicherns gibt es noch keine Serverzeit.
@@ -1748,6 +1806,7 @@
             });
 
             if (documentSnapshot.id === projectId) project = data;
+            else if (documentSnapshot.id === wishId) wishes = data;
             else state.members[documentSnapshot.id] = data;
           });
 
