@@ -616,6 +616,19 @@
     }
   
     :root {color-scheme:dark;scroll-padding-top:12px}
+    /* Farben der Abfragen: Hersteller grün (Standard), Stickerei blau, Kleidung gelb */
+    :root {
+      --on-accent:#112914; --tone-a:#24492f; --tone-b:#182e21; --tone-hover:#30583b;
+      --soft:#c6e8cd; --deep:#112419; --edge:#52745c; --picked:#2c5a38; --secondary:#344238;
+    }
+    [data-poll="stitch"] {
+      --green:#8ec5f5; --on-accent:#0e2233; --tone-a:#1f4260; --tone-b:#162c40; --tone-hover:#2a5274;
+      --soft:#c3def2; --deep:#0f1f2d; --edge:#4d6d88; --picked:#27567d; --secondary:#30414f;
+    }
+    [data-poll="wish"] {
+      --green:#f0bf6c; --on-accent:#2e1f08; --tone-a:#574019; --tone-b:#362811; --tone-hover:#68501f;
+      --soft:#f0dcb8; --deep:#251b0b; --edge:#87703f; --picked:#6b4f1c; --secondary:#4b402d;
+    }
     .panel,dialog {background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;color:var(--text);overflow-wrap:anywhere}
     .panel {margin:16px 0}
     dialog {width:min(94%,480px)}
@@ -629,7 +642,7 @@
     #overview a.pending {color:var(--text)}
     #overview small {margin:4px 0 0}
     #overview time {display:block;color:var(--text);font-size:.9rem;margin-top:8px}
-    #overview .days-left {float:right;margin:0 0 4px 8px;text-align:center;font-size:.8rem;line-height:1.1;color:#c6e8cd}
+    #overview .days-left {float:right;margin:0 0 4px 8px;text-align:center;font-size:.8rem;line-height:1.1;color:var(--soft)}
     #overview .days-left strong {display:block;font-size:2.3rem;line-height:1;font-weight:850;color:var(--green)}
     #overview .turnout {clear:both}
     @media(max-width:440px){
@@ -647,28 +660,28 @@
     small,.panel p {display:block;color:var(--muted);line-height:1.5;margin:8px 0}
     .panel h2,dialog h2 {margin:0 0 12px;font-size:1.3rem}
     .ballot article {
-      margin-top:12px;padding:16px;border:1px solid #52745c;
-      border-radius:14px;background:#112419;box-shadow:0 3px 8px #0002;
+      margin-top:12px;padding:16px;border:1px solid var(--edge);
+      border-radius:14px;background:var(--deep);box-shadow:0 3px 8px #0002;
     }
     .ballot article + article {margin-top:16px}
     .offer-head {display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
-    .offer-price {margin-left:auto;text-align:right;font-size:.94rem;font-weight:650;color:#c1efc2;white-space:nowrap}
+    .offer-price {margin-left:auto;text-align:right;font-size:.94rem;font-weight:650;color:var(--soft);white-space:nowrap}
     .ballot article p:empty {display:none}
     .ballot article button {margin-top:12px;padding:10px 12px;font-size:.94rem}
     .poll-actions {margin-top:20px;padding-top:16px;border-top:1px solid #ffffff36}
     .poll-actions button:is([data-action="add"],[data-action="wish-add"]) {
       width:100%;margin:0;padding:15px 10px;
-      background:#8bd28e14;color:#c5f6c7;border:2px dashed #8bd28e;
+      background:#ffffff0d;color:var(--soft);border:2px dashed var(--green);
       border-radius:12px;font-size:1.04rem;
     }
     .poll-actions button:is([data-action="add"],[data-action="wish-add"]):is(:hover,:focus-visible) {
-      background:#8bd28e;color:#112914;border-style:solid;
+      background:var(--green);color:var(--on-accent);border-style:solid;
     }
     .panel strong {color:var(--green)}
     .panel p {white-space:pre-wrap}
     select,dialog input,textarea {display:block;width:100%;min-width:0;background:#111812;border:1px solid #49584c;border-radius:10px;font:inherit;color:white;padding:11px;margin:6px 0 14px}
-    .panel button,dialog button {border:0;background:var(--green);color:#112914;padding:11px 14px;border-radius:10px;font-weight:600;cursor:pointer;margin:6px 4px 0 0}
-    button.secondary {background:#344238;color:#eff8ef}
+    .panel button,dialog button {border:0;background:var(--green);color:var(--on-accent);padding:11px 14px;border-radius:10px;font-weight:600;cursor:pointer;margin:6px 4px 0 0}
+    button.secondary {background:var(--secondary);color:#eff8ef}
     .panel button:hover,dialog button:hover {filter:brightness(1.13)}
     button:disabled {opacity:.55;cursor:default}
     #problem {color:var(--red)}
@@ -677,12 +690,12 @@
     .title-row label {display:block;margin-top:22px;font-size:1.125rem;font-weight:600}
     #person {width:100%;margin:8px 0 0;padding:15px 14px;font-size:1.25rem;min-height:58px}
     #overview a.current, #polls .current, #orders.current {
-      background:linear-gradient(115deg,#24492f,#182e21);
-      border:1px solid #8bd28e;
-      box-shadow:inset 4px 0 #8bd28e;
+      background:linear-gradient(115deg,var(--tone-a),var(--tone-b));
+      border:1px solid var(--green);
+      box-shadow:inset 4px 0 var(--green);
     }
     #overview a.current {color:#ebffeb}
-    #overview .current small, #polls .current .eyebrow {color:#c6e8cd}
+    #overview .current small, #polls .current .eyebrow {color:var(--soft)}
     #overview h2.current {color:#bcf5bf}
     #overview a:not(.current), #polls .panel:not(.current), #orders:not(.current) {
       background:#202422;
@@ -693,28 +706,28 @@
     }
     #overview h2:not(.current), #overview a:not(.current) time {color:#bec2bf;filter:grayscale(1)}
     #overview a:not(.current):hover {background:#323735}
-    #overview a.current:hover {background:#30583b}
+    #overview a.current:hover {background:var(--tone-hover)}
     #polls .current .eyebrow::after {content:" · Aktuell"}
     #orders.current .eyebrow {color:#c6e8cd}
     #orders.complete ~ :is(.toolbar,.members) {filter:grayscale(1)}
     .poll-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
     .poll-head .eyebrow {margin:0}
-    .panel .poll-head button {margin:0;padding:9px 12px;font-size:.86rem;background:#14291c;color:#dcf4df;border:1px solid #709877}
+    .panel .poll-head button {margin:0;padding:9px 12px;font-size:.86rem;background:var(--deep);color:var(--soft);border:1px solid var(--edge)}
     .panel .poll-head button:disabled {cursor:not-allowed}
     .ballot {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
     .wishes {display:grid;gap:8px;margin-top:12px}
-    .panel .wishes button {display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:14px;text-align:left;background:#112419;color:var(--text);border:1px solid #52745c;border-radius:12px;font-size:1rem}
-    .panel .wishes button::before {content:"";display:grid;place-items:center;flex:none;width:24px;height:24px;border:2px solid #8bd28e;border-radius:6px;font-weight:800;line-height:1}
-    .panel .wishes button[aria-pressed=true] {background:#2c5a38;border-color:var(--green)}
-    .panel .wishes button[aria-pressed=true]::before {content:"✓";background:var(--green);color:#112914}
+    .panel .wishes button {display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:14px;text-align:left;background:var(--deep);color:var(--text);border:1px solid var(--edge);border-radius:12px;font-size:1rem}
+    .panel .wishes button::before {content:"";display:grid;place-items:center;flex:none;width:24px;height:24px;border:2px solid var(--green);border-radius:6px;font-weight:800;line-height:1}
+    .panel .wishes button[aria-pressed=true] {background:var(--picked);border-color:var(--green)}
+    .panel .wishes button[aria-pressed=true]::before {content:"✓";background:var(--green);color:var(--on-accent)}
     #overview a.wide {grid-column:1/-1}
-    .ranking {margin-top:12px;padding:14px;background:#0b160f88;border-radius:14px}
+    .ranking {margin-top:12px;padding:14px;background:#0008;border-radius:14px}
     .ranking h3 {margin:0 0 8px;font-size:1rem}
     .ranking .rank {position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;margin:5px 0 0;padding:10px 7px;text-align:left;background:#ffffff0b;color:var(--text);font-size:.92rem}
     .rank b {color:var(--green);text-align:center}
     .rank em {font-style:normal;font-size:.81rem;font-weight:400}
-    .rank .names {display:none;position:absolute;bottom:100%;right:0;width:100%;padding:12px;border:1px solid #709877;border-radius:10px;background:#101912;color:white;line-height:1.5;box-shadow:0 6px 20px #0006;font-weight:400}
-    .ranking .rank:is(:hover,:focus-visible,[aria-expanded=true]) {z-index:2;background:#395c42;filter:none}
+    .rank .names {display:none;position:absolute;bottom:100%;right:0;width:100%;padding:12px;border:1px solid var(--edge);border-radius:10px;background:var(--deep);color:white;line-height:1.5;box-shadow:0 6px 20px #0006;font-weight:400}
+    .ranking .rank:is(:hover,:focus-visible,[aria-expanded=true]) {z-index:2;background:var(--picked);filter:none}
     .rank:is(:focus-visible,[aria-expanded=true]) .names {display:block}
     @media(hover:hover){
       .rank:hover .names {display:block}
@@ -724,7 +737,7 @@
     [hidden]{display:none!important}
     .turnout {display:block;margin-top:12px}
     .turnout-track {display:block;background:#ffffff26;height:8px;border-radius:10px;overflow:hidden}
-    .turnout-track i {display:block;background:#94df99;height:100%;border-radius:inherit}
+    .turnout-track i {display:block;background:var(--green);height:100%;border-radius:inherit}
     .turnout-label {display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:.84rem;margin-top:6px;color:#e1eee2}
   </style>
 </head>
@@ -1098,7 +1111,7 @@
       const content=`<small>${p.round>1?'Runde '+p.round+' · ':''}${Object.keys(p.votes).length} von ${MEMBER_NAMES.length} Stimmen${closed?' · Ende '+end:''}</small>
         <div class="ballot"><div>${rows}</div>${ranking(p,counts)}</div>
         ${controls?`<div class="poll-actions">${controls}</div>`:''}`;
-      return `<section class="panel ${winner?'':'current'}" id="${key}" data-key="${key}">
+      return `<section class="panel ${winner?'':'current'}" id="${key}" data-key="${key}" data-poll="${key}">
         <div class="poll-head">
           <p class="eyebrow">${brand?'Hemden':'Stickerei'}</p>
           ${closed?'':`<button type="button" data-action="finish" ${leaders.length?'':'disabled title="Erst ab einer Stimme möglich"'}>Vorzeitig beenden</button>`}
@@ -1138,7 +1151,7 @@
       const mine=p.votes[person.value] || [];
       const options=p.closed?'':`<div class="wishes">${p.items.map((item,i)=>
         `<button type="button" data-action="wish" data-index="${encodeURIComponent(item.key)}" aria-pressed="${mine.includes(i)}">${esc(item.name)}</button>`).join('')}</div>`;
-      return `<section class="panel ${p.closed?'':'current'}" id="wish" data-key="wish">
+      return `<section class="panel ${p.closed?'':'current'}" id="wish" data-key="wish" data-poll="wish">
         <p class="eyebrow">Sonstige Kleidung</p>
         <h2>Warum nur Hemden, ich bräuchte auch mal wieder:</h2>
         <strong>${p.closed?'Abstimmung beendet':`Abstimmung bis ${deadlineLabel(p)}`}</strong>
@@ -1218,7 +1231,7 @@
         const status=key==='wish'?(r.closed?'✓ Beendet':'Mehrfachauswahl läuft'):r.winner?'✓ '+esc(r.winner.name):r.closed?'Neue Runde nötig':p.items.length?'Abstimmung läuft':'Vorschläge sammeln';
         const days=daysLeft(p);
         const left=r.closed?'':`<span class="days-left"><strong>${days}</strong> ${days===1?'Tag':'Tage'}</span>`;
-        return `<a href="#${key}" class="${key==='wish'?'wide ':''}${settled?'':'current'}">${left}${title}
+        return `<a href="#${key}" data-poll="${key}" class="${key==='wish'?'wide ':''}${settled?'':'current'}">${left}${title}
           <time datetime="${new Date(p.endedAt || p.end-1).toISOString()}">${p.endedAt?'Vorzeitig beendet am':'Bis'} ${deadlineLabel(p)} Uhr</time>
           <small>${status}</small>
           <span class="turnout">
