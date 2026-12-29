@@ -656,12 +656,12 @@
     .ballot article p:empty {display:none}
     .ballot article button {margin-top:12px;padding:10px 12px;font-size:.94rem}
     .poll-actions {margin-top:20px;padding-top:16px;border-top:1px solid #ffffff36}
-    .poll-actions button[data-action="add"] {
+    .poll-actions button:is([data-action="add"],[data-action="wish-add"]) {
       width:100%;margin:0;padding:15px 10px;
       background:#8bd28e14;color:#c5f6c7;border:2px dashed #8bd28e;
       border-radius:12px;font-size:1.04rem;
     }
-    .poll-actions button[data-action="add"]:is(:hover,:focus-visible) {
+    .poll-actions button:is([data-action="add"],[data-action="wish-add"]):is(:hover,:focus-visible) {
       background:#8bd28e;color:#112914;border-style:solid;
     }
     .panel strong {color:var(--green)}
@@ -978,7 +978,8 @@
     const projectId = "_juii_projekt_v1";
     const projectRef = doc(db, HEMDEN_COLLECTION, projectId);
     // Zusatzfrage mit Mehrfachauswahl. Eigenes Dokument, damit die Projektdaten unberührt bleiben:
-    // je Name ein Feld mit der Liste der gewählten Schlüssel.
+    // je Name ein Feld mit der Liste der gewählten Schlüssel. Selbst eingetragene Kleidungsstücke
+    // stehen dort mit ihrem Namen und bleiben in der Auswahl, solange mindestens eine Person sie wählt.
     const wishId = "_juii_wuensche_v1";
     const wishRef = doc(db, HEMDEN_COLLECTION, wishId);
     const wishEnd = Date.parse('2027-02-05T00:00:00+01:00');
@@ -1055,7 +1056,7 @@
       const entries=sorted.map(({item,i,count},index)=>{
         if(!index || sorted[index-1].count!==count)place=index+1;
         const names=MEMBER_NAMES.filter(name=>[p.votes[createMemberId(name)]].flat().includes(i)).join(', ');
-        return `<button type="button" class="rank" data-rank="${i}" aria-expanded="false">
+        return `<button type="button" class="rank" data-rank="${item.key?encodeURIComponent(item.key):i}" aria-expanded="false">
           <b>${place}.</b><span>${esc(item.name)}</span><em>${count} ${count===1?'Stimme':'Stimmen'}</em>
           <span class="names">${esc(names || 'Noch keine Stimmen')}</span>
         </button>`;
@@ -1113,40 +1114,76 @@
         </section>`:''}`;
     }
     function wishPoll(){
-      const votes={};
+      const extra=new Map(), picks={};
       for(const name of MEMBER_NAMES){
         const id=createMemberId(name);
-        const chosen=wishItems.flatMap((item,i)=>wishes[id]?.includes(item.key)?[i]:[]);
+        const list=Array.isArray(wishes[id])?wishes[id].filter(v=>typeof v==='string'):[];
+        picks[id]=list.map(v=>v.toLowerCase());
+        for(const v of list){
+          const key=v.toLowerCase();
+          if(!wishItems.some(item=>item.key===key) && !extra.has(key))extra.set(key,{key,name:v});
+        }
+      }
+      const items=[...wishItems,...[...extra.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'))];
+      const votes={};
+      for(const [id,keys] of Object.entries(picks)){
+        const chosen=items.flatMap((item,i)=>keys.includes(item.key)?[i]:[]);
         if(chosen.length)votes[id]=chosen;
       }
-      const counts=wishItems.map((_,i)=>Object.values(votes).filter(v=>v.includes(i)).length);
-      return {items:wishItems,votes,counts,end:wishEnd,round:1,closed:Date.now()>=wishEnd};
+      const counts=items.map((_,i)=>Object.values(votes).filter(v=>v.includes(i)).length);
+      return {items,votes,counts,end:wishEnd,round:1,closed:Date.now()>=wishEnd};
     }
     function wishView(){
       const p=wishPoll();
       const mine=p.votes[person.value] || [];
       const options=p.closed?'':`<div class="wishes">${p.items.map((item,i)=>
-        `<button type="button" data-action="wish" data-index="${i}" aria-pressed="${mine.includes(i)}">${esc(item.name)}</button>`).join('')}</div>`;
+        `<button type="button" data-action="wish" data-index="${encodeURIComponent(item.key)}" aria-pressed="${mine.includes(i)}">${esc(item.name)}</button>`).join('')}</div>`;
       return `<section class="panel ${p.closed?'':'current'}" id="wish" data-key="wish">
         <p class="eyebrow">Sonstige Kleidung</p>
         <h2>Warum nur Hemden, ich bräuchte auch mal wieder:</h2>
         <strong>${p.closed?'Abstimmung beendet':`Abstimmung bis ${deadlineLabel(p)}`}</strong>
         <small>${p.closed?'':'Mehrere Antworten möglich, jeder Tipp wird sofort gespeichert. '}${Object.keys(p.votes).length} von ${MEMBER_NAMES.length} haben abgestimmt.</small>
         <div class="ballot">${options}${ranking(p,p.counts)}</div>
+        ${p.closed?'':`<div class="poll-actions">${button('wish-add','＋ Kleidungsstück hinzufügen')}</div>`}
       </section>`;
     }
-    async function toggleWish(i){
-      const voter=person.value;
-      if(!voter){person.focus();showToast('Zuerst deinen Namen auswählen',true);return}
+    // Liefert die eigene Auswahl oder null, wenn gerade nicht abgestimmt werden kann.
+    function myWishes(){
+      if(!person.value){person.focus();showToast('Zuerst deinen Namen auswählen',true);return null}
       const p=wishPoll();
-      if(p.closed){refresh();showToast('Die Abstimmung ist beendet.',true);return}
-      const mine=p.votes[voter] || [];
-      const chosen=wishItems.filter((_,n)=>mine.includes(n)!==(n===i)).map(item=>item.key);
+      if(p.closed){refresh();showToast('Die Abstimmung ist beendet.',true);return null}
+      return {items:p.items,mine:(p.votes[person.value] || []).map(i=>p.items[i])};
+    }
+    // Vorgegebene Stücke werden mit Schlüssel gespeichert, eigene mit ihrem Namen.
+    const saveWishes=(voter,items)=>
+      setDoc(wishRef,{[voter]:items.map(item=>wishItems.includes(item)?item.key:item.name)},{merge:true});
+    async function toggleWish(key){
+      const current=myWishes();
+      if(!current)return;
+      const {items,mine}=current;
+      const chosen=items.filter(item=>mine.includes(item)!==(item.key===key));
       if(!online)showToast('Offline: Seite offen lassen, bis gespeichert ist',true);
       try{
-        await setDoc(wishRef,{[voter]:chosen},{merge:true});
+        await saveWishes(person.value,chosen);
         showToast('Auswahl gespeichert');
       }catch(err){showToast(errorText(err),true)}
+    }
+    function addWish(){
+      if(!myWishes())return;
+      const voter=person.value;
+      openEditor('Kleidungsstück hinzufügen',`<label>Kleidungsstück<input name="title" required maxlength="40" autocomplete="off"></label>
+        <small>Es steht danach allen zur Auswahl und ist bei dir gleich angekreuzt. Wählt es niemand mehr, verschwindet es wieder.</small>`,async values=>{
+        const name=values.title.trim().replace(/\s+/g,' ');
+        if(!name)throw new Error('Bitte einen Namen eingeben.');
+        const p=wishPoll();
+        if(p.closed)throw new Error('Die Abstimmung ist beendet.');
+        if(!online)throw new Error('Keine Verbindung. Bitte Internet prüfen und erneut versuchen.');
+        const key=name.toLowerCase();
+        const mine=(p.votes[voter] || []).map(i=>p.items[i]);
+        const item=p.items.find(item=>item.key===key) || {key,name};
+        if(mine.includes(item))throw new Error('Das hast du schon ausgewählt.');
+        await saveWishes(voter,[...mine,item]);
+      });
     }
     // Merkt sich Fokus und aufgeklapptes Ranking, weil refresh() den Bereich neu aufbaut.
     function rememberPosition(){
@@ -1246,12 +1283,35 @@
         document.activeElement?.closest('.rank')?.blur();
       }
     });
+    function openEditor(title,fields,save,submitLabel='Speichern'){
+      el('heading').textContent=title;
+      el('fields').innerHTML=fields;
+      el('problem').textContent='';
+      el('submitEdit').textContent=submitLabel;
+      el('submitEdit').disabled=false;
+      const session=++dialogSession;
+      dialog.showModal();
+      el('editForm').onsubmit=async e=>{
+        e.preventDefault();
+        el('submitEdit').disabled=true;
+        try{
+          await save(Object.fromEntries(new FormData(e.target)));
+          if(session===dialogSession)dialog.close();
+          showToast('Gespeichert');
+        }catch(err){
+          if(session===dialogSession && dialog.open)el('problem').textContent=errorText(err);
+          else showToast(errorText(err),true);
+        }
+        finally{if(session===dialogSession)el('submitEdit').disabled=false}
+      };
+    }
     el('polls').onclick=async event=>{
       const btn=event.target.closest('button[data-action]');
       if(!btn)return;
       const key=btn.closest('section').dataset.key;
       const action=btn.dataset.action, i=Number(btn.dataset.index);
-      if(action==='wish')return toggleWish(i);
+      if(action==='wish')return toggleWish(decodeURIComponent(btn.dataset.index));
+      if(action==='wish-add')return addWish();
       const old=project, before=old[key], voter=person.value;
       const item=before.items[i];
       const costs=offerCosts(key,action==='info'?item:null);
@@ -1332,26 +1392,7 @@
         fit:['Testhemden & Anprobe',`<label>Stand<select name="stage">${stages.slice(old.released?4:0).map(s=>`<option ${s===old.fitting?'selected':''}>${s}</option>`).join('')}</select></label><label>Termin, Größen, Ansprechpartner oder Hinweise<textarea rows="5" maxlength="1600" name="note">${esc(old.note)}</textarea></label>`],
         release:['Bestellung freigeben?',`Danach können alle ihre Bestellung und den Erhalt eintragen. Die Freigabe ist dauerhaft.`]
       }[action];
-      el('heading').textContent=title;
-      el('fields').innerHTML=fields;
-      el('problem').textContent='';
-      el('submitEdit').textContent=action==='finish'?'Jetzt beenden':'Speichern';
-      el('submitEdit').disabled=false;
-      const session=++dialogSession;
-      dialog.showModal();
-      el('editForm').onsubmit=async e=>{
-        e.preventDefault();
-        el('submitEdit').disabled=true;
-        try{
-          await save(Object.fromEntries(new FormData(e.target)));
-          if(session===dialogSession)dialog.close();
-          showToast('Gespeichert');
-        }catch(err){
-          if(session===dialogSession && dialog.open)el('problem').textContent=errorText(err);
-          else showToast(errorText(err),true);
-        }
-        finally{if(session===dialogSession)el('submitEdit').disabled=false}
-      };
+      openEditor(title,fields,save,action==='finish'?'Jetzt beenden':'Speichern');
     };
 
     function createMemberId(name) {
