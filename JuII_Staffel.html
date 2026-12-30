@@ -81,7 +81,6 @@ dt{color:var(--soft)} dd{margin:0;font-weight:600;text-align:right;font-variant-
 #prof{display:block;width:100%;height:290px;margin-top:12px;touch-action:pan-y;cursor:crosshair}
 #prof text{fill:var(--soft);font:400 14px Barlow,sans-serif}
 .note{color:var(--soft);font-size:1rem;margin-top:10px}
-.warn{color:var(--gold)}
 .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,48px);margin-top:32px}
 .parts p{color:var(--soft)}
 .parts small{color:var(--gold);font-size:1rem;font-weight:600}
@@ -172,7 +171,7 @@ ol.flow li{grid-template-columns:44px minmax(0,1fr)}ol.flow p{grid-column:2}
 <div class="calc">
 <div><label for="run">Laufzeit pro Runde <output id="runo" for="run"></output></label><input id="run" type="range" min="120" max="420" step="10" value="180">
 <label for="chg">Bier trinken und wechseln <output id="chgo" for="chg"></output></label><input id="chg" type="range" min="10" max="240" step="10" value="60">
-<p class="note warn" id="warn"></p></div>
+</div>
 <table><thead><tr><th scope="col"><span style="position:absolute;clip-path:inset(50%)">Wert</span></th><th scope="col">Team</th><th scope="col">Pro Kopf</th></tr></thead>
 <tbody><tr><th scope="row">Runden</th><td id="r1"></td><td id="r3"></td></tr><tr><th scope="row">Kilometer</th><td id="k1"></td><td id="k3"></td></tr><tr><th scope="row">Höhenmeter</th><td id="h1"></td><td id="h3"></td></tr><tr><th scope="row">Bier (0,33 l)</th><td id="b1"></td><td id="b3"></td></tr></tbody></table>
 </div></div></section>
@@ -248,7 +247,7 @@ function ms(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart
 function calc(){var r=+$('run').value,c=+$('chg').value,n=Math.floor(7200/(r+c)),h=n/3;
  $('runo').textContent=ms(r)+' ('+ms(r/L0*1000)+'/km)';$('chgo').textContent=ms(c);
  $('r1').textContent=n;$('r3').textContent=n%3?Math.floor(h)+'–'+Math.ceil(h):h;
- $('b1').textContent=n;$('b3').textContent=$('r3').textContent;$('warn').textContent=h>5?'Das sind rund '+num(h*.33,1)+' Liter Bier pro Kopf in zwei Stunden. So viel kann zu einer Alkoholvergiftung führen, plant Pausen ein.':'';
+ $('b1').textContent=n;$('b3').textContent=$('r3').textContent;
  $('k1').textContent=num(n*.58,1);$('k3').textContent=num(h*.58,1);$('h1').textContent=num(n*up);$('h3').textContent=num(h*up)}
 $('run').addEventListener('input',calc);$('chg').addEventListener('input',calc);calc();
 })();
