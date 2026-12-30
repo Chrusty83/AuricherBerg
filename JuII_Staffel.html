@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JuII Staffel</title>
+<meta name="description" content="Drei im Team, zwei Stunden, 580 Meter pro Runde. Strecke, Höhenprofil und Ablauf der JuII Staffel.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#181310">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://www.walter.ink/JuII_Staffel.html">
+<meta property="og:title" content="JuII Staffel">
+<meta property="og:description" content="Drei im Team, zwei Stunden, 580 Meter pro Runde.">
+<meta property="og:image" content="https://www.walter.ink/JuII_Staffel/vorschau.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo der JuII Staffel: rote Hütte mit Fahne vor einer Laufbahn">
+<link rel="icon" href="JuII_Staffel/icon.png">
+<link rel="stylesheet" href="JuII_Staffel/leaflet.css">
+<style>
+@font-face{font-family:"Alfa Slab One";src:url(JuII_Staffel/alfa-slab-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:400;src:url(JuII_Staffel/barlow-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(JuII_Staffel/barlow-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#181310;--bg2:#211a16;--line:#43372f;--text:#fbf0d0;--soft:#c9b99c;--track:#a93a28;--gold:#ecb93c;--green:#8dbb45;
+--slab:"Alfa Slab One",Rockwell,Georgia,serif;--pad:clamp(20px,5vw,64px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1.125rem/1.6 Barlow,"Segoe UI",sans-serif}
+a{color:var(--gold);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2{font-family:var(--slab);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.8rem,4.5vw,2.9rem)}
+h3{font-size:1.2rem;font-weight:600;margin:0 0 .2em}
+p{margin:0;max-width:62ch}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:var(--pad)}
+nav{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:clamp(16px,4vw,36px);align-items:center;min-height:56px;overflow-x:auto}
+nav a{color:var(--text);text-decoration:none;white-space:nowrap;padding:14px 0}
+nav a:hover{color:var(--gold)}
+nav a:first-child{font-family:var(--slab);margin-right:auto}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(32px,6vw,72px)}
+.hero h1{font-size:clamp(2.9rem,8.2vw,6rem)}
+.hero p{font-size:1.3rem;line-height:1.5;color:var(--soft);margin-top:20px;max-width:34ch}
+.hero img{width:100%;height:auto;display:block}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:4px;border:2px solid var(--track);background:var(--track);color:#fff;font-weight:600;text-decoration:none}
+.btn:hover{background:#8e2e1f}
+.btn.alt{background:none;border-color:var(--line);color:var(--text)}
+.btn.alt:hover{border-color:var(--gold)}
+/* Tartanbahn: jede Bahn trägt eine Eckzahl */
+.lanes{background:var(--track);border-block:5px solid var(--text);margin:0;padding:0;list-style:none}
+.lanes li+li{border-top:4px solid var(--text)}
+.lanes .wrap{display:grid;grid-template-columns:clamp(44px,8vw,96px) minmax(5.6em,.8fr) 1.2fr;align-items:center;gap:clamp(12px,3vw,40px);padding-block:12px}
+.lanes .no{font:400 clamp(2.2rem,5vw,3.4rem)/1 var(--slab);transform:scaleX(1.15);transform-origin:left;border-right:4px solid var(--text);align-self:stretch;display:flex;align-items:center;margin-block:-12px}
+.lanes b{font:400 clamp(1.5rem,4vw,2.6rem)/1.1 var(--slab);white-space:nowrap}
+.lanes span:last-child{color:#fff;line-height:1.35}
+section{padding-block:clamp(56px,8vw,104px)}
+section+section{border-top:1px solid var(--line)}
+.lead{color:var(--soft);margin-top:14px}
+.course{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);margin-top:36px}
+#map{height:clamp(360px,56vw,540px);background:var(--bg2);border-radius:6px;z-index:0;font-family:inherit}
+#map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.45) brightness(.85) contrast(.9)}
+.leaflet-control-attribution.leaflet-control-attribution{background:#181310d9;color:var(--soft);font-size:12px}
+.leaflet-control-attribution a{color:var(--text)}
+.leaflet-bar a.leaflet-bar a,.leaflet-touch .leaflet-bar a{background:var(--bg2);color:var(--text);border-color:var(--line);width:44px;height:44px;line-height:44px}
+.leaflet-bar a.leaflet-disabled{color:#80705f}
+.pin{background:var(--text);color:#181310;font:600 14px/26px Barlow,sans-serif;text-align:center;border-radius:4px;white-space:nowrap}
+.pin.m{background:#181310;color:var(--text);border:1px solid var(--soft);line-height:20px;font-size:12px}
+.arr{color:var(--text)}
+dl{margin:0}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--soft)} dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.links{display:grid;gap:12px;margin-top:24px}
+.links .btn{justify-content:center}
+.profile{margin-top:56px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;align-items:baseline}
+.phead h3{font-size:1.5rem}
+#read{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
+#prof{display:block;width:100%;height:290px;margin-top:12px;touch-action:pan-y;cursor:crosshair}
+#prof text{fill:var(--soft);font:400 14px Barlow,sans-serif}
+.note{color:var(--soft);font-size:1rem;margin-top:10px}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,48px);margin-top:32px}
+.parts p{color:var(--soft)}
+.parts small{color:var(--gold);font-size:1rem;font-weight:600}
+ol.flow{list-style:none;counter-reset:n;margin:36px 0 0;padding:0}
+ol.flow li{counter-increment:n;display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,2fr);gap:8px 24px;padding:20px 0;border-top:1px solid var(--line);align-items:baseline}
+ol.flow li::before{content:counter(n);font:400 1.9rem/1 var(--slab);color:var(--gold)}
+ol.flow p{color:var(--soft)}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);margin-top:36px;align-items:center}
+label{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+output{font-variant-numeric:tabular-nums}
+label output{color:var(--gold)}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:13px 0 13px 12px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child{text-align:left;font-weight:400;color:var(--soft);padding-left:0}
+thead th{color:var(--soft);font-weight:600}
+tbody td{font:400 1.35rem/1.2 var(--slab)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px)}
+.two ul{margin:22px 0 0;padding:0;list-style:none}
+.two li{padding:12px 0;border-top:1px solid var(--line)}
+.two .facts{margin-top:22px;border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding-block:32px;color:var(--soft);font-size:1rem}
+@media(max-width:820px){
+.hero,.course,.calc,.two{grid-template-columns:minmax(0,1fr)}
+.hero{padding-top:20px}.hero img{order:-1;max-width:400px;margin-inline:auto}
+.parts{grid-template-columns:1fr}
+ol.flow li{grid-template-columns:44px minmax(0,1fr)}ol.flow p{grid-column:2}
+#prof{height:240px}
+}
+@media(max-width:480px){.lanes .wrap{grid-template-columns:44px 1fr;row-gap:2px}.lanes .no{grid-row:1/3}.lanes span:last-child{grid-column:2}nav a:first-child{display:none}nav .wrap{justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav aria-label="Seitennavigation"><div class="wrap"><a href="#start">JuII Staffel</a><a href="#strecke">Strecke</a><a href="#ablauf">Ablauf</a><a href="#rechner">Rechner</a><a href="#infos">Infos</a></div></nav>
+<header id="start">
+<div class="wrap hero">
+<div><h1>JuII Staffel</h1><p>Drei Leute, ein Team, zwei Stunden. Wer am Ende die meisten Runden geschafft hat, gewinnt.</p>
+<div class="actions"><a class="btn" href="#strecke">Strecke ansehen</a><a class="btn alt" href="JuII_Staffel/JuII_Staffel.gpx" download>GPX herunterladen</a></div></div>
+<img src="JuII_Staffel/logo.webp" width="1000" height="1000" alt="Logo der JuII Staffel: rote CVJM-Hütte mit JuII-Fahne vor einer Laufbahn, umrahmt von Ähren">
+</div>
+<ul class="lanes" aria-label="Eckdaten">
+<li><div class="wrap"><span class="no" aria-hidden="true">1</span><b>580 m</b><span>pro Runde, Start und Ziel am selben Punkt</span></div></li>
+<li><div class="wrap"><span class="no" aria-hidden="true">2</span><b>9 Hm</b><span>Anstieg pro Runde</span></div></li>
+<li><div class="wrap"><span class="no" aria-hidden="true">3</span><b>3 Leute</b><span>pro Team, einer läuft, zwei erholen sich</span></div></li>
+<li><div class="wrap"><span class="no" aria-hidden="true">4</span><b>2 Stunden</b><span>Laufzeit, die Rundenzahl entscheidet</span></div></li>
+</ul>
+</header>
+<main>
+<section id="strecke"><div class="wrap">
+<h2>Die Strecke</h2><p class="lead">Ein kurzer Rundkurs gegen den Uhrzeigersinn. Erst geht es leicht bergauf, danach rollt es fast bis zum Schluss.</p>
+<div class="course">
+<div id="map" role="region" aria-label="Karte mit der eingezeichneten Runde"></div>
+<div>
+<dl class="facts">
+<div><dt>Rundenlänge</dt><dd>580 m</dd></div>
+<div><dt>Anstieg / Abstieg</dt><dd id="updown"></dd></div>
+<div><dt>Höchster Punkt</dt><dd id="hi"></dd></div>
+<div><dt>Tiefster Punkt</dt><dd id="lo"></dd></div>
+<div><dt>Steilstes Stück</dt><dd>rund 5 %</dd></div>
+<div><dt>Start und Ziel</dt><dd>48.96932, 8.91045</dd></div>
+</dl>
+<div class="links"><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=48.969322,8.910446" target="_blank" rel="noopener">Anfahrt zum Start</a><a class="btn alt" href="JuII_Staffel/JuII_Staffel.gpx" download>GPX herunterladen</a></div>
+</div></div>
+<div class="profile">
+<div class="phead"><h3 id="ph">Höhenprofil</h3><span id="read" aria-live="off"></span></div>
+<svg id="prof" role="slider" tabindex="0" aria-labelledby="ph" aria-valuemin="0" aria-valuemax="580" aria-valuenow="0"></svg>
+<p class="note">Fahr über das Profil, dann siehst du die Stelle auf der Karte. Die Höhe ist stark überzeichnet, in Wirklichkeit liegen nur knapp 9 m zwischen dem höchsten und dem tiefsten Punkt.</p>
+</div>
+<div class="parts">
+<div><small>0 bis 200 m</small><h3>Der Anstieg</h3><p>Vom Start weg gut 5 m bergauf bis zum höchsten Punkt. Hier nicht überziehen.</p></div>
+<div><small>200 bis 450 m</small><h3>Laufen lassen</h3><p>Fast 9 m bergab mit mehreren Kurven. Das schnellste Stück der Runde.</p></div>
+<div><small>450 bis 580 m</small><h3>Zurück ins Ziel</h3><p>Noch einmal 3 m hoch. Auf den letzten 40 m kommt dir der nächste Läufer entgegen, also rechts halten.</p></div>
+</div>
+</div></section>
+<section id="ablauf"><div class="wrap">
+<h2>So läuft das Rennen</h2>
+<ol class="flow">
+<li><h3>Start</h3><p>Aus jedem Team startet eine Person. Die anderen beiden warten an der Station.</p></li>
+<li><h3>Eine Runde laufen</h3><p>580 m, immer in der gleichen Richtung.</p></li>
+<li><h3>Austrinken</h3><p>Zurück an der Station trinkst du dein Getränk leer. Erst dann ist die Runde fertig.</p></li>
+<li><h3>Wechseln</h3><p>Jetzt läuft der Nächste los. So geht es reihum weiter.</p></li>
+<li><h3>Schluss nach zwei Stunden</h3><p>Danach startet niemand mehr. Wer noch unterwegs ist, darf die Runde beenden, und sie zählt.</p></li>
+</ol>
+</div></section>
+<section id="rechner"><div class="wrap">
+<h2>Wie weit kommt ihr?</h2><p class="lead">Stellt euer Tempo ein und seht, was in zwei Stunden drin ist.</p>
+<div class="calc">
+<div><label for="run">Laufzeit pro Runde <output id="runo" for="run"></output></label><input id="run" type="range" min="120" max="420" step="10" value="180">
+<label for="chg">Trinken und Wechseln <output id="chgo" for="chg"></output></label><input id="chg" type="range" min="10" max="120" step="5" value="20">
+<p class="note">Das entspricht <span id="pace"></span> pro Kilometer.</p></div>
+<table><thead><tr><th scope="col"><span style="position:absolute;clip-path:inset(50%)">Wert</span></th><th scope="col">Team</th><th scope="col">Pro Kopf</th></tr></thead>
+<tbody><tr><th scope="row">Runden</th><td id="r1"></td><td id="r3"></td></tr><tr><th scope="row">Kilometer</th><td id="k1"></td><td id="k3"></td></tr><tr><th scope="row">Höhenmeter</th><td id="h1"></td><td id="h3"></td></tr></tbody></table>
+</div></div></section>
+<section id="infos"><div class="wrap two">
+<div><h2>Termin und Anmeldung</h2><dl class="facts">
+<div><dt>Datum und Uhrzeit</dt><dd>folgt noch</dd></div>
+<div><dt>Teamgröße</dt><dd>3 Personen</dd></div>
+<div><dt>Anmeldung</dt><dd>folgt noch</dd></div>
+</dl></div>
+<div><h2>Gut zu wissen</h2><ul>
+<li>Jeder darf jederzeit aussetzen oder auf Wasser umsteigen.</li>
+<li>Eine Person bleibt nüchtern und behält alle im Blick.</li>
+<li>Nach dem Rennen fährt niemand selbst, der getrunken hat.</li>
+<li>Im Notfall: <a href="tel:112">112</a> anrufen und bei der Person bleiben.</li>
+</ul></div>
+</div></section>
+</main>
+<footer><div class="wrap">JuII, CVJM. Strecke gemessen aus der GPX-Datei, Höhen sind Näherungswerte.</div></footer>
+<script src="JuII_Staffel/leaflet.js"></script>
+<script>
+(function(){
+'use strict';
+var T=[[48.969322,8.910446,249.6],[48.969267,8.910387,249.6],[48.969134,8.910051,249.1],[48.969086,8.910048,248.8],[48.969103,8.909984,249.3],[48.968974,8.909328,251.9],[48.968845,8.908671,254.1],[48.968727,8.908067,254.6],[48.968658,8.907918,254.6],[48.968364,8.907846,253.9],[48.96828,8.907848,253.7],[48.968242,8.907939,253.4],[48.968185,8.908619,251.1],[48.968149,8.909044,249.8],[48.968166,8.909076,249.8],[48.968419,8.909064,250.2],[48.968441,8.909134,250.1],[48.968384,8.909813,247.4],[48.968355,8.910151,246.2],[48.968342,8.910221,245.9],[48.968785,8.910102,247.2],[48.969031,8.910035,248.5],[48.969131,8.910072,249.0],[48.969314,8.910466,248.9]], $=function(i){return document.getElementById(i)};
+var D=[0],up=0,down=0,rad=Math.PI/180;
+for(var i=1;i<T.length;i++){var a=T[i-1],b=T[i],x=(b[1]-a[1])*rad*Math.cos((a[0]+b[0])/2*rad),y=(b[0]-a[0])*rad;
+ D.push(D[i-1]+6371000*Math.hypot(x,y));var d=b[2]-a[2];if(d>0)up+=d;else down-=d}
+var L0=D[D.length-1],E=T.map(function(p){return p[2]}),hi=Math.max.apply(0,E),lo=Math.min.apply(0,E);
+function num(v,n){return v.toLocaleString('de-DE',{minimumFractionDigits:n||0,maximumFractionDigits:n||0})}
+function at(m){m=Math.max(0,Math.min(L0,m));for(var i=1;i<D.length-1&&D[i]<m;i++);var f=(m-D[i-1])/((D[i]-D[i-1])||1),a=T[i-1],b=T[i];
+ return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+$('updown').textContent=num(up)+' m / '+num(down)+' m';$('hi').textContent=num(hi)+' m ü. NN';$('lo').textContent=num(lo)+' m ü. NN';
+
+var dot=null;
+if(window.L){
+ var ll=T.map(function(p){return [p[0],p[1]]});
+ var map=L.map('map',{scrollWheelZoom:false,dragging:!L.Browser.mobile,zoomSnap:.25});
+ map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende'}).addTo(map);
+ L.polyline(ll,{color:'#181310',weight:12,opacity:.9,interactive:false}).addTo(map);
+ L.polyline(ll,{color:'#ff6a4d',weight:6,interactive:false}).addTo(map);
+ [70,170,280,400,490].forEach(function(m){var p=at(m-3),q=at(m+3),w=Math.atan2((q[1]-p[1])*Math.cos(p[0]*rad),q[0]-p[0])/rad;
+  L.marker([at(m)[0],at(m)[1]],{interactive:false,keyboard:false,icon:L.divIcon({className:'arr',iconSize:[18,18],html:'<svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true"><path transform="rotate('+w.toFixed(0)+')" d="M0-8 7 6 0 2-7 6Z" fill="#fbf0d0" stroke="#181310" stroke-width="1.5"/></svg>'})}).addTo(map)});
+ [100,200,300,400,500].forEach(function(m){var p=at(m);L.marker([p[0],p[1]],{interactive:false,keyboard:false,icon:L.divIcon({className:'pin m',iconSize:[46,22],iconAnchor:[m<250?23:(m===500?-10:23),m===100?32:-10],html:m+' m'})}).addTo(map)});
+ L.marker(ll[0],{interactive:false,keyboard:false,icon:L.divIcon({className:'pin',iconSize:[78,26],iconAnchor:[39,40],html:'Start / Ziel'})}).addTo(map);
+ L.circleMarker(ll[0],{radius:8,color:'#181310',weight:3,fillColor:'#fbf0d0',fillOpacity:1,interactive:false}).addTo(map);
+ dot=L.circleMarker(ll[0],{radius:9,color:'#181310',weight:3,fillColor:'#ecb93c',fillOpacity:0,opacity:0,interactive:false}).addTo(map);
+ var fit=function(){map.invalidateSize();map.fitBounds(L.latLngBounds(ll),{paddingTopLeft:[40,56],paddingBottomRight:[56,44],animate:false})};fit();
+ var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;fit()}});
+}
+
+var S=$('prof'),cur=null,W,H,ml=52,mr=14,mt=30,mb=32,y0=244,y1=256;
+function X(m){return ml+m/L0*(W-ml-mr)}function Y(e){return mt+(y1-e)/(y1-y0)*(H-mt-mb)}
+function draw(){W=S.clientWidth;H=S.clientHeight;S.setAttribute('viewBox','0 0 '+W+' '+H);var s='',e,m;
+ for(e=y0;e<=y1;e+=4)s+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+Y(e)+'" y2="'+Y(e)+'" stroke="#43372f"/><text x="'+(ml-10)+'" y="'+(Y(e)+5)+'" text-anchor="end">'+e+' m</text>';
+ for(m=0;m<=500;m+=100)s+='<text x="'+X(m)+'" y="'+(H-8)+'" text-anchor="middle">'+m+(m?'':' m')+'</text>';
+ var p=T.map(function(t,i){return X(D[i]).toFixed(1)+','+Y(t[2]).toFixed(1)}).join(' L');
+ s+='<path d="M'+X(0)+','+Y(y0)+' L'+p+' L'+X(L0)+','+Y(y0)+'Z" fill="#ecb93c" opacity=".2"/><path d="M'+p+'" fill="none" stroke="#ecb93c" stroke-width="3" stroke-linejoin="round"/>';
+ [[E.indexOf(hi),-12],[E.indexOf(lo),22]].forEach(function(q){s+='<text style="fill:#fbf0d0;font-weight:600" text-anchor="middle" x="'+X(D[q[0]])+'" y="'+(Y(E[q[0]])+q[1])+'">'+num(E[q[0]])+' m</text>'});
+ s+='<g id="cur" visibility="hidden"><line y1="'+mt+'" y2="'+(H-mb)+'" stroke="#fbf0d0"/><circle r="6" fill="#ecb93c" stroke="#181310" stroke-width="2"/></g>';
+ S.innerHTML=s;if(cur!==null)show(cur)}
+function show(m){cur=Math.max(0,Math.min(L0,m));var p=at(cur),g=$('cur');g.setAttribute('visibility','visible');g.setAttribute('transform','translate('+X(cur)+',0)');g.lastChild.setAttribute('cy',Y(p[2]));
+ var t=num(cur)+' m gelaufen, '+num(p[2])+' m Höhe';$('read').textContent=t;S.setAttribute('aria-valuenow',Math.round(cur));S.setAttribute('aria-valuetext',t);
+ if(dot){dot.setLatLng([p[0],p[1]]);dot.setStyle({opacity:1,fillOpacity:1})}}
+function hide(){cur=null;$('cur').setAttribute('visibility','hidden');$('read').textContent='';if(dot)dot.setStyle({opacity:0,fillOpacity:0})}
+function pm(e){show((e.clientX-S.getBoundingClientRect().left-ml)/(W-ml-mr)*L0)}
+S.addEventListener('pointermove',pm);S.addEventListener('pointerdown',pm);S.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')hide()});
+S.addEventListener('keydown',function(e){var k={ArrowRight:10,ArrowUp:10,ArrowLeft:-10,ArrowDown:-10}[e.key];if(e.key==='Home')show(0);else if(e.key==='End')show(L0);else if(k)show((cur||0)+k);else return;e.preventDefault()});
+draw();addEventListener('resize',draw);
+
+function ms(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min'}
+function calc(){var r=+$('run').value,c=+$('chg').value,n=Math.floor(7200/(r+c)),h=n/3;
+ $('runo').textContent=ms(r);$('chgo').textContent=ms(c);$('pace').textContent=ms(r/L0*1000);
+ $('r1').textContent=n;$('r3').textContent=n%3?Math.floor(h)+'–'+Math.ceil(h):h;
+ $('k1').textContent=num(n*.58,1);$('k3').textContent=num(h*.58,1);$('h1').textContent=num(n*up);$('h3').textContent=num(h*up)}
+$('run').addEventListener('input',calc);$('chg').addEventListener('input',calc);calc();
+})();
+</script>
+</body></html>

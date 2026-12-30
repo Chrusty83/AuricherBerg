@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx creator="https://gpx.studio" version="1.1" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd http://www.garmin.com/xmlschemas/GpxExtensions/v3 http://www.garmin.com/xmlschemas/GpxExtensionsv3.xsd http://www.garmin.com/xmlschemas/TrackPointExtension/v1 http://www.garmin.com/xmlschemas/TrackPointExtensionv1.xsd http://www.garmin.com/xmlschemas/PowerExtension/v1 http://www.garmin.com/xmlschemas/PowerExtensionv1.xsd http://www.topografix.com/GPX/gpx_style/0/2 http://www.topografix.com/GPX/gpx_style/0/2/gpx_style.xsd" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1" xmlns:gpxx="http://www.garmin.com/xmlschemas/GpxExtensions/v3" xmlns:gpxpx="http://www.garmin.com/xmlschemas/PowerExtension/v1" xmlns:gpx_style="http://www.topografix.com/GPX/gpx_style/0/2">
+ <metadata>
+  <name>JuII Staffel, Runde 580 m</name>
+ </metadata>
+ <trk>
+  <name>JuII Staffel, Runde 580 m</name>
+  <trkseg>
+   <trkpt lat="48.969322" lon="8.910446">
+    <ele>249.64</ele>
+   </trkpt>
+   <trkpt lat="48.969267" lon="8.910387">
+    <ele>249.6</ele>
+   </trkpt>
+   <trkpt lat="48.969134" lon="8.910051">
+    <ele>249.11463364992397</ele>
+   </trkpt>
+   <trkpt lat="48.96908626070197" lon="8.910048031838329">
+    <ele>248.76255191211803</ele>
+   </trkpt>
+   <trkpt lat="48.96910318399745" lon="8.909983731239322">
+    <ele>249.30229504503868</ele>
+   </trkpt>
+   <trkpt lat="48.968974228140205" lon="8.909327535034281">
+    <ele>251.9088716227754</ele>
+   </trkpt>
+   <trkpt lat="48.968845272282955" lon="8.908671338829242">
+    <ele>254.07640831535258</ele>
+   </trkpt>
+   <trkpt lat="48.96872657555443" lon="8.908067346544783">
+    <ele>254.6421942386761</ele>
+   </trkpt>
+   <trkpt lat="48.96865766773061" lon="8.907918113614642">
+    <ele>254.64053806784406</ele>
+   </trkpt>
+   <trkpt lat="48.968363704680854" lon="8.907845862221393">
+    <ele>253.88135993584356</ele>
+   </trkpt>
+   <trkpt lat="48.968279572744194" lon="8.907848075085354">
+    <ele>253.6980004420971</ele>
+   </trkpt>
+   <trkpt lat="48.96824218170576" lon="8.907939402944578">
+    <ele>253.3933364882832</ele>
+   </trkpt>
+   <trkpt lat="48.968184843171464" lon="8.908618770146038">
+    <ele>251.1414646406633</ele>
+   </trkpt>
+   <trkpt lat="48.968148914690545" lon="8.909044463474885">
+    <ele>249.81626263071217</ele>
+   </trkpt>
+   <trkpt lat="48.96816591254188" lon="8.909075784542807">
+    <ele>249.80676954413323</ele>
+   </trkpt>
+   <trkpt lat="48.96841851129463" lon="8.909063934567968">
+    <ele>250.21291447906628</ele>
+   </trkpt>
+   <trkpt lat="48.96844127553308" lon="8.909133592628422">
+    <ele>250.13026866575882</ele>
+   </trkpt>
+   <trkpt lat="48.96838399055306" lon="8.909812973176635">
+    <ele>247.4241280899729</ele>
+   </trkpt>
+   <trkpt lat="48.9683554903219" lon="8.910150976308671">
+    <ele>246.16287223134864</ele>
+   </trkpt>
+   <trkpt lat="48.96834211851882" lon="8.910221370167449">
+    <ele>245.94106741670393</ele>
+   </trkpt>
+   <trkpt lat="48.96878484055187" lon="8.910101507900322">
+    <ele>247.1772147873342</ele>
+   </trkpt>
+   <trkpt lat="48.96903071113195" lon="8.910034941063913">
+    <ele>248.54663947619895</ele>
+   </trkpt>
+   <trkpt lat="48.96913140690728" lon="8.910071702399506">
+    <ele>248.98576647344902</ele>
+   </trkpt>
+   <trkpt lat="48.96931434824228" lon="8.910466038332856">
+    <ele>248.88672285724107</ele>
+   </trkpt>
+  </trkseg>
+ </trk>
+</gpx>
